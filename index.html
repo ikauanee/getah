@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferramenta de Automação - Integração Winthor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .integration-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .integration-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .integration-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .integration-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .integration-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .integration-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .integration-body {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            min-height: 500px;
+        }
+        
+        .integration-sidebar {
+            border-right: 1px solid #eee;
+            padding-right: 20px;
+        }
+        
+        .integration-module {
+            margin-bottom: 20px;
+        }
+        
+        .module-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .module-item {
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .module-item i {
+            margin-right: 10px;
+            color: var(--secondary);
+        }
+        
+        .module-item:hover, .module-item.active {
+            background-color: #f5f7fa;
+        }
+        
+        .integration-content {
+            padding: 10px;
+        }
+        
+        .content-header {
+            margin-bottom: 20px;
+        }
+        
+        .content-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .content-description {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .integration-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .states-selection {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .state-checkbox {
+            display: flex;
+            align-items: center;
+        }
+        
+        .state-checkbox input {
+            width: auto;
+            margin-right: 5px;
+        }
+        
+        .select-all {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .select-all input {
+            width: auto;
+            margin-right: 5px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn i {
+            margin-right: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .integration-footer {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .footer-info {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .footer-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .integration-mode {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+        
+        .mode-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .mode-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .mode-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--secondary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .overlay-demo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            display: none;
+        }
+        
+        .floating-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .floating-button:hover {
+            transform: scale(1.1);
+        }
+        
+        .floating-button i {
+            font-size: 24px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 20px;
+            border-radius: 5px;
+            background-color: var(--success);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 2000;
+            display: none;
+        }
+        
+        .client-list {
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        
+        .client-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .client-item:last-child {
+            border-bottom: none;
+        }
+        
+        .export-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .export-btn {
+            padding: 12px;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .export-btn:hover {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .message-template {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="integration-mode">
+        <span class="mode-label">Modo sobreposto</span>
+        <label class="mode-switch">
+            <input type="checkbox" id="mode-toggle">
+            <span class="slider"></span>
+        </label>
+        <span class="mode-label">Modo integrado</span>
+    </div>
+
+    <div class="notification" id="notification">
+        Operação realizada com sucesso!
+    </div>
+
+    <div class="overlay-demo" id="overlay-demo">
+        <div>Tela do Winthor/Sistema Principal</div>
+    </div>
+
+    <div class="floating-button" id="open-tool">
+        <i class="fas fa-bolt"></i>
+    </div>
+
+    <div class="integration-container" id="integration-tool">
+        <div class="integration-header">
+            <div class="integration-title">Ferramenta de Automação - Winthor</div>
+            <div class="integration-controls">
+                <button class="integration-btn" id="minimize-tool"><i class="fas fa-minus"></i></button>
+                <button class="integration-btn" id="close-tool"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        
+        <div class="integration-body">
+            <div class="integration-sidebar">
+                <div class="integration-module">
+                    <div class="module-title">MÓDULOS</div>
+                    <div class="module-item active" data-module="tributacao">
+                        <i class="fas fa-receipt"></i> Tributação Avançada
+                    </div>
+                    <div class="module-item" data-module="exportacao">
+                        <i class="fas fa-file-export"></i> Exportação de Dados
+                    </div>
+                    <div class="module-item" data-module="comunicacao">
+                        <i class="fas fa-envelope"></i> Comunicação
+                    </div>
+                </div>
+                
+                <div class="integration-module">
+                    <div class="module-title">INTEGRAÇÕES</div>
+                    <div class="module-item">
+                        <i class="fas fa-database"></i> Winthor
+                    </div>
+                    <div class="module-item">
+                        <i class="fas fa-shopping-cart"></i> E-commerce
+                    </div>
+                    <div class="module-item">
+                        <i class="fas fa-truck"></i> Sistema de Entregas
+                    </div>
+                </div>
+            </div>
+            
+            <div class="integration-content">
+                <!-- Conteúdo de Tributação -->
+                <div id="tributacao-content" class="module-content">
+                    <div class="content-header">
+                        <div class="content-title">Tributação Avançada</div>
+                        <div class="content-description">Configure tributações para múltiplos estados de forma simplificada</div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Nova Configuração de Tributação</div>
+                        
+                        <div class="form-group">
+                            <label for="empresa">Código da Empresa</label>
+                            <input type="text" id="empresa" placeholder="Digite o código da empresa">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="produto">Código do Produto</label>
+                            <input type="text" id="produto" placeholder="Digite o código do produto">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="porcentagem">Porcentagem de Tributação (%)</label>
+                            <input type="number" id="porcentagem" placeholder="Digite a porcentagem">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Selecionar Estados para Tributação</label>
+                            <div class="select-all">
+                                <input type="checkbox" id="select-all-states">
+                                <label for="select-all-states">Selecionar todos os estados</label>
+                            </div>
+                            <div class="states-selection" id="states-container">
+                                <!-- Estados serão preenchidos via JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button class="btn btn-primary" id="save-tax-config">
+                                <i class="fas fa-save"></i> Salvar Configuração
+                            </button>
+                            <button class="btn btn-success" id="apply-tax-winthor">
+                                <i class="fas fa-check-circle"></i> Aplicar no Winthor
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Configurações de Tributação Salvas</div>
+                        <p>Estas configurações serão sincronizadas com o Winthor automaticamente.</p>
+                        
+                        <div id="saved-configurations" style="margin-top: 15px;">
+                            <!-- Configurações salvas serão preenchidas via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conteúdo de Exportação -->
+                <div id="exportacao-content" class="module-content hidden">
+                    <div class="content-header">
+                        <div class="content-title">Exportação de Dados</div>
+                        <div class="content-description">Exporte dados do Winthor para diversos formatos</div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Selecionar Dados para Exportar</div>
+                        
+                        <div class="form-group">
+                            <label for="export-type">Tipo de Dados</label>
+                            <select id="export-type">
+                                <option value="produtos">Produtos</option>
+                                <option value="clientes">Clientes</option>
+                                <option value="pedidos">Pedidos</option>
+                                <option value="tributacao">Configurações de Tributação</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="export-filters">Filtros (opcional)</label>
+                            <input type="text" id="export-filters" placeholder="Ex: código, data, status...">
+                        </div>
+                        
+                        <div class="export-options">
+                            <div class="export-btn" data-format="excel">
+                                <i class="fas fa-file-excel"></i> Excel
+                            </div>
+                            <div class="export-btn" data-format="csv">
+                                <i class="fas fa-file-csv"></i> CSV
+                            </div>
+                            <div class="export-btn" data-format="pdf">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Histórico de Exportações</div>
+                        
+                        <div id="export-history">
+                            <p>Nenhuma exportação realizada ainda.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conteúdo de Comunicação -->
+                <div id="comunicacao-content" class="module-content hidden">
+                    <div class="content-header">
+                        <div class="content-title">Comunicação com Clientes</div>
+                        <div class="content-description">Envie mensagens para clientes por e-mail ou WhatsApp</div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Selecionar Clientes</div>
+                        
+                        <div class="form-group">
+                            <label for="client-filter">Filtrar Clientes</label>
+                            <input type="text" id="client-filter" placeholder="Digite nome, código ou status...">
+                        </div>
+                        
+                        <div class="client-list" id="client-list">
+                            <!-- Lista de clientes será preenchida via JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Mensagem</div>
+                        
+                        <div class="form-group">
+                            <label for="message-type">Tipo de Mensagem</label>
+                            <select id="message-type">
+                                <option value="cobranca">Lembrete de Cobrança</option>
+                                <option value="dados-faltando">Dados Faltando</option>
+                                <option value="personalizada">Mensagem Personalizada</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="message-subject">Assunto</label>
+                            <input type="text" id="message-subject" placeholder="Assunto da mensagem">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="message-content">Conteúdo da Mensagem</label>
+                            <textarea id="message-content" rows="5" placeholder="Digite o conteúdo da mensagem..."></textarea>
+                        </div>
+                        
+                        <div class="message-template">
+                            <strong>Modelo de Cobrança:</strong> 
+                            <p>Prezado(a) {cliente}, identificamos que sua fatura {numero} no valor de {valor} está em aberto. Solicitamos o pagamento até {data} para evitar interrupção dos serviços.</p>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button class="btn btn-primary" id="send-email">
+                                <i class="fas fa-envelope"></i> Enviar E-mail
+                            </button>
+                            <button class="btn btn-success" id="send-whatsapp">
+                                <i class="fab fa-whatsapp"></i> Enviar WhatsApp
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="integration-footer">
+            <div class="footer-info">
+                Conectado ao Winthor | Status: <span style="color: var(--success);">Online</span>
+            </div>
+            <div class="footer-actions">
+                <button class="btn" style="background: #f8f9fa;">
+                    <i class="fas fa-sync"></i> Sincronizar Tudo
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-plug"></i> Configurar Conexões
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados de exemplo
+        const estadosBrasileiros = [
+            'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 
+            'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 
+            'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+        ];
+        
+        const clientesExemplo = [
+            { id: 1, nome: "Cliente A", email: "clientea@email.com", telefone: "(11) 99999-9999", status: "em aberto" },
+            { id: 2, nome: "Cliente B", email: "clienteb@email.com", telefone: "(11) 88888-8888", status: "em dia" },
+            { id: 3, nome: "Cliente C", email: "clientec@email.com", telefone: "(11) 77777-7777", status: "dados faltando" },
+            { id: 4, nome: "Cliente D", email: "cliented@email.com", telefone: "(11) 66666-6666", status: "em aberto" },
+            { id: 5, nome: "Cliente E", email: "clientee@email.com", telefone: "(11) 55555-5555", status: "em dia" }
+        ];
+        
+        let savedConfigurations = [
+            { empresa: 'EMP123', produto: 'PROD456', porcentagem: 12, estados: ['SP', 'RJ', 'MG'] },
+            { empresa: 'EMP789', produto: 'PROD101', porcentagem: 7, estados: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'PA', 'PB', 'PR', 'PE', 'PI', 'RN', 'RS', 'RO', 'RR', 'SC', 'SE', 'TO'] }
+        ];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const integrationTool = document.getElementById('integration-tool');
+            const overlayDemo = document.getElementById('overlay-demo');
+            const openToolButton = document.getElementById('open-tool');
+            const closeToolButton = document.getElementById('close-tool');
+            const minimizeToolButton = document.getElementById('minimize-tool');
+            const modeToggle = document.getElementById('mode-toggle');
+            const notification = document.getElementById('notification');
+            
+            // Inicializar estados
+            initStates();
+            
+            // Inicializar clientes
+            renderClientList();
+            
+            // Renderizar configurações salvas
+            renderSavedConfigurations();
+            
+            // Alternar entre modo sobreposto e integrado
+            modeToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    // Modo integrado (ferramenta como parte do sistema)
+                    overlayDemo.style.display = 'none';
+                    integrationTool.style.position = 'relative';
+                    integrationTool.style.width = '100%';
+                    integrationTool.style.maxWidth = '1200px';
+                    integrationTool.style.margin = '20px auto';
+                    openToolButton.style.display = 'none';
+                } else {
+                    // Modo sobreposto (ferramenta flutuante)
+                    integrationTool.style.position = 'fixed';
+                    integrationTool.style.top = '50px';
+                    integrationTool.style.right = '50px';
+                    integrationTool.style.width = '80%';
+                    integrationTool.style.maxWidth = '1000px';
+                    integrationTool.style.zIndex = '1000';
+                    integrationTool.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+                    openToolButton.style.display = 'flex';
+                }
+            });
+            
+            // Abrir ferramenta
+            openToolButton.addEventListener('click', function() {
+                integrationTool.style.display = 'block';
+                overlayDemo.style.display = 'flex';
+                this.style.display = 'none';
+            });
+            
+            // Fechar ferramenta
+            closeToolButton.addEventListener('click', function() {
+                integrationTool.style.display = 'none';
+                overlayDemo.style.display = 'none';
+                openToolButton.style.display = 'flex';
+            });
+            
+            // Minimizar ferramenta
+            minimizeToolButton.addEventListener('click', function() {
+                integrationTool.style.display = 'none';
+                overlayDemo.style.display = 'none';
+                openToolButton.style.display = 'flex';
+            });
+            
+            // Selecionar todos os estados
+            const selectAll = document.getElementById('select-all-states');
+            const stateCheckboxes = document.querySelectorAll('.states-selection input[type="checkbox"]');
+            
+            selectAll.addEventListener('change', function() {
+                stateCheckboxes.forEach(checkbox => {
+                    checkbox.checked = selectAll.checked;
+                });
+            });
+            
+            // Navegação entre módulos
+            const moduleItems = document.querySelectorAll('.module-item');
+            const moduleContents = document.querySelectorAll('.module-content');
+            
+            moduleItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    moduleItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar o conteúdo do módulo selecionado
+                    const module = this.getAttribute('data-module');
+                    moduleContents.forEach(content => content.classList.add('hidden'));
+                    document.getElementById(`${module}-content`).classList.remove('hidden');
+                });
+            });
+            
+            // Salvar configuração de tributação
+            document.getElementById('save-tax-config').addEventListener('click', function() {
+                const empresa = document.getElementById('empresa').value;
+                const produto = document.getElementById('produto').value;
+                const porcentagem = document.getElementById('porcentagem').value;
+                
+                if (!empresa || !produto || !porcentagem) {
+                    showNotification('Preencha todos os campos obrigatórios', 'error');
+                    return;
+                }
+                
+                const selectedStates = [];
+                document.querySelectorAll('.states-selection input[type="checkbox"]:checked').forEach(checkbox => {
+                    selectedStates.push(checkbox.value);
+                });
+                
+                if (selectedStates.length === 0) {
+                    showNotification('Selecione pelo menos um estado', 'error');
+                    return;
+                }
+                
+                // Adicionar nova configuração
+                savedConfigurations.push({
+                    empresa,
+                    produto,
+                    porcentagem,
+                    estados: selectedStates
+                });
+                
+                // Atualizar a lista de configurações salvas
+                renderSavedConfigurations();
+                
+                // Limpar formulário
+                document.getElementById('empresa').value = '';
+                document.getElementById('produto').value = '';
+                document.getElementById('porcentagem').value = '';
+                document.querySelectorAll('.states-selection input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                document.getElementById('select-all-states').checked = false;
+                
+                showNotification('Configuração salva com sucesso!');
+            });
+            
+            // Aplicar tributação no Winthor
+            document.getElementById('apply-tax-winthor').addEventListener('click', function() {
+                const empresa = document.getElementById('empresa').value;
+                const produto = document.getElementById('produto').value;
+                const porcentagem = document.getElementById('porcentagem').value;
+                
+                if (!empresa || !produto || !porcentagem) {
+                    showNotification('Preencha todos os campos obrigatórios', 'error');
+                    return;
+                }
+                
+                const selectedStates = [];
+                document.querySelectorAll('.states-selection input[type="checkbox"]:checked').forEach(checkbox => {
+                    selectedStates.push(checkbox.value);
+                });
+                
+                if (selectedStates.length === 0) {
+                    showNotification('Selecione pelo menos um estado', 'error');
+                    return;
+                }
+                
+                // Simular aplicação no Winthor
+                setTimeout(() => {
+                    showNotification('Tributação aplicada com sucesso no Winthor!');
+                }, 1500);
+            });
+            
+            // Exportar dados
+            document.querySelectorAll('.export-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const format = this.getAttribute('data-format');
+                    const dataType = document.getElementById('export-type').value;
+                    
+                    exportData(dataType, format);
+                });
+            });
+            
+            // Enviar e-mail
+            document.getElementById('send-email').addEventListener('click', function() {
+                const selectedClients = getSelectedClients();
+                
+                if (selectedClients.length === 0) {
+                    showNotification('Selecione pelo menos um cliente', 'error');
+                    return;
+                }
+                
+                const subject = document.getElementById('message-subject').value;
+                const content = document.getElementById('message-content').value;
+                
+                if (!subject || !content) {
+                    showNotification('Preencha o assunto e o conteúdo da mensagem', 'error');
+                    return;
+                }
+                
+                // Simular envio de e-mail
+                setTimeout(() => {
+                    showNotification(`E-mail enviado para ${selectedClients.length} cliente(s) com sucesso!`);
+                }, 1500);
+            });
+            
+            // Enviar WhatsApp
+            document.getElementById('send-whatsapp').addEventListener('click', function() {
+                const selectedClients = getSelectedClients();
+                
+                if (selectedClients.length === 0) {
+                    showNotification('Selecione pelo menos um cliente', 'error');
+                    return;
+                }
+                
+                const content = document.getElementById('message-content').value;
+                
+                if (!content) {
+                    showNotification('Preencha o conteúdo da mensagem', 'error');
+                    return;
+                }
+                
+                // Simular envio de WhatsApp
+                setTimeout(() => {
+                    showNotification(`Mensagem de WhatsApp enviada para ${selectedClients.length} cliente(s) com sucesso!`);
+                }, 1500);
+            });
+            
+            // Filtrar clientes
+            document.getElementById('client-filter').addEventListener('input', function() {
+                renderClientList(this.value);
+            });
+            
+            // Inicializar no modo sobreposto
+            modeToggle.checked = false;
+            integrationTool.style.position = 'fixed';
+            integrationTool.style.top = '50px';
+            integrationTool.style.right = '50px';
+            integrationTool.style.width = '80%';
+            integrationTool.style.maxWidth = '1000px';
+            integrationTool.style.zIndex = '1000';
+            integrationTool.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+            overlayDemo.style.display = 'flex';
+            
+            // Funções auxiliares
+            function initStates() {
+                const container = document.getElementById('states-container');
+                container.innerHTML = '';
+                
+                estadosBrasileiros.forEach(estado => {
+                    const div = document.createElement('div');
+                    div.className = 'state-checkbox';
+                    div.innerHTML = `
+                        <input type="checkbox" id="state-${estado.toLowerCase()}" value="${estado}">
+                        <label for="state-${estado.toLowerCase()}">${estado}</label>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+            
+            function renderSavedConfigurations() {
+                const container = document.getElementById('saved-configurations');
+                container.innerHTML = '';
+                
+                if (savedConfigurations.length === 0) {
+                    container.innerHTML = '<p>Nenhuma configuração salva.</p>';
+                    return;
+                }
+                
+                savedConfigurations.forEach((config, index) => {
+                    const div = document.createElement('div');
+                    div.style.display = 'flex';
+                    div.style.justifyContent = 'space-between';
+                    div.style.padding = '10px';
+                    div.style.background = '#f8f9fa';
+                    div.style.borderRadius = '5px';
+                    div.style.marginBottom = '10px';
+                    
+                    const estadosText = config.estados.length === estadosBrasileiros.length ? 
+                        'Todos os estados' : 
+                        config.estados.join(', ');
+                    
+                    div.innerHTML = `
+                        <div>
+                            <strong>${config.empresa} - ${config.produto}</strong>
+                            <div>${config.porcentagem}% | ${estadosText}</div>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary sync-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
+                                <i class="fas fa-sync-alt"></i> Sincronizar
+                            </button>
+                            <button class="btn btn-warning delete-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
+                                <i class="fas fa-trash"></i> Excluir
+                            </button>
+                        </div>
+                    `;
+                    
+                    container.appendChild(div);
+                });
+                
+                // Adicionar eventos aos botões
+                document.querySelectorAll('.sync-config').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = this.getAttribute('data-index');
+                        syncConfiguration(index);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-config').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = this.getAttribute('data-index');
+                        deleteConfiguration(index);
+                    });
+                });
+            }
+            
+            function syncConfiguration(index) {
+                // Simular sincronização com Winthor
+                setTimeout(() => {
+                    showNotification('Configuração sincronizada com o Winthor!');
+                }, 1000);
+            }
+            
+            function deleteConfiguration(index) {
+                savedConfigurations.splice(index, 1);
+                renderSavedConfigurations();
+                showNotification('Configuração excluída com sucesso!');
+            }
+            
+            function renderClientList(filter = '') {
+                const container = document.getElementById('client-list');
+                container.innerHTML = '';
+                
+                const filteredClients = clientesExemplo.filter(cliente => 
+                    cliente.nome.toLowerCase().includes(filter.toLowerCase()) || 
+                    cliente.email.toLowerCase().includes(filter.toLowerCase()) ||
+                    cliente.status.toLowerCase().includes(filter.toLowerCase())
+                );
+                
+                if (filteredClients.length === 0) {
+                    container.innerHTML = '<p>Nenhum cliente encontrado.</p>';
+                    return;
+                }
+                
+                filteredClients.forEach(cliente => {
+                    const div = document.createElement('div');
+                    div.className = 'client-item';
+                    
+                    let statusColor = '#666';
+                    if (cliente.status === 'em aberto') statusColor = '#e74c3c';
+                    if (cliente.status === 'em dia') statusColor = '#2ecc71';
+                    if (cliente.status === 'dados faltando') statusColor = '#f39c12';
+                    
+                    div.innerHTML = `
+                        <div>
+                            <input type="checkbox" id="client-${cliente.id}" class="client-checkbox" data-id="${cliente.id}">
+                            <label for="client-${cliente.id}"><strong>${cliente.nome}</strong> - ${cliente.email}</label>
+                        </div>
+                        <div style="color: ${statusColor}">
+                            ${cliente.status}
+                        </div>
+                    `;
+                    
+                    container.appendChild(div);
+                });
+            }
+            
+            function getSelectedClients() {
+                const selected = [];
+                document.querySelectorAll('.client-checkbox:checked').forEach(checkbox => {
+                    selected.push(checkbox.getAttribute('data-id'));
+                });
+                return selected;
+            }
+            
+            function exportData(dataType, format) {
+                // Simular dados para exportação
+                let data = [];
+                let fileName = '';
+                
+                switch(dataType) {
+                    case 'produtos':
+                        data = [
+                            { Código: 'PROD001', Nome: 'Produto A', Preço: 100.00, Estoque: 50 },
+                            { Código: 'PROD002', Nome: 'Produto B', Preço: 200.00, Estoque: 30 },
+                            { Código: 'PROD003', Nome: 'Produto C', Preço: 150.00, Estoque: 20 }
+                        ];
+                        fileName = 'produtos';
+                        break;
+                    case 'clientes':
+                        data = clientesExemplo;
+                        fileName = 'clientes';
+                        break;
+                    case 'pedidos':
+                        data = [
+                            { Número: 'PED1001', Cliente: 'Cliente A', Valor: 1500.00, Status: 'Entregue' },
+                            { Número: 'PED1002', Cliente: 'Cliente B', Valor: 2300.00, Status: 'Processando' },
+                            { Número: 'PED1003', Cliente: 'Cliente C', Valor: 800.00, Status: 'Cancelado' }
+                        ];
+                        fileName = 'pedidos';
+                        break;
+                    case 'tributacao':
+                        data = savedConfigurations;
+                        fileName = 'tributacao';
+                        break;
+                }
+                
+                if (data.length === 0) {
+                    showNotification('Nenhum dado disponível para exportação', 'error');
+                    return;
+                }
+                
+                // Exportar de acordo com o formato
+                switch(format) {
+                    case 'excel':
+                        exportToExcel(data, fileName);
+                        break;
+                    case 'csv':
+                        exportToCSV(data, fileName);
+                        break;
+                    case 'pdf':
+                        exportToPDF(data, fileName);
+                        break;
+                }
+                
+                showNotification(`Dados exportados para ${format.toUpperCase()} com sucesso!`);
+            }
+            
+            function exportToExcel(data, fileName) {
+                const worksheet = XLSX.utils.json_to_sheet(data);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Dados");
+                XLSX.writeFile(workbook, `${fileName}.xlsx`);
+            }
+            
+            function exportToCSV(data, fileName) {
+                const worksheet = XLSX.utils.json_to_sheet(data);
+                const csv = XLSX.utils.sheet_to_csv(worksheet);
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                saveAs(blob, `${fileName}.csv`);
+            }
+            
+            function exportToPDF(data, fileName) {
+                // Para uma implementação real, seria necessário usar uma biblioteca mais completa
+                // Esta é uma simulação básica
+                alert(`Exportando ${data.length} registros para PDF (${fileName}.pdf)`);
+                // Em uma implementação real, usaríamos jsPDF para gerar o PDF
+            }
+            
+            function showNotification(message, type = 'success') {
+                notification.textContent = message;
+                notification.style.backgroundColor = type === 'error' ? '#e74c3c' : '#2ecc71';
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
