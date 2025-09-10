@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema ERP Integrado - Automação Empresarial</title>
+    <title>Sistema ERP Integrado - Módulo de Tributação</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -640,6 +640,44 @@
         .search-box button {
             white-space: nowrap;
         }
+        
+        .product-results {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .product-option {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .product-option:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .tax-config-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .tax-config-table th, .tax-config-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .tax-config-table th {
+            background-color: #f2f2f2;
+        }
+        
+        .tax-config-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
     </style>
 </head>
 <body>
@@ -787,10 +825,8 @@
                                 <input type="text" id="produto" placeholder="Digite o código ou nome do produto">
                                 <button class="btn btn-primary" id="search-product"><i class="fas fa-search"></i></button>
                             </div>
-                            <div id="product-results" class="hidden">
-                                <div class="product-option" data-code="PROD001">PROD001 - Notebook Dell i7</div>
-                                <div class="product-option" data-code="PROD002">PROD002 - Mouse Sem Fio</div>
-                                <div class="product-option" data-code="PROD003">PROD003 - Teclado Mecânico</div>
+                            <div id="product-results" class="product-results hidden">
+                                <!-- Resultados da busca serão preenchidos aqui -->
                             </div>
                         </div>
                         
@@ -829,7 +865,7 @@
                         <div class="card-title">Configurações de Tributação Salvas</div>
                         <p>Estas configurações serão sincronizadas com o ERP automaticamente.</p>
                         
-                        <div id="saved-configurations" style="margin-top: 15px;">
+                        <div id="saved-configurations">
                             <!-- Configurações salvas serão preenchidas via JavaScript -->
                         </div>
                     </div>
@@ -1095,40 +1131,51 @@
     </div>
 
     <script>
-        // Dados de exemplo
+        // Dados de exemplo - Produtos com códigos
+        const produtosExemplo = [
+            { codigo: "NB-DELL-001", nome: "Notebook Dell i7", preco: 3250.00, estoque: 15, categoria: "Informática" },
+            { codigo: "MOUSE-LG-002", nome: "Mouse Sem Fio LG", preco: 89.90, estoque: 42, categoria: "Informática" },
+            { codigo: "TEC-MEC-003", nome: "Teclado Mecânico RGB", preco: 249.90, estoque: 18, categoria: "Informática" },
+            { codigo: "MON-SAM-004", nome: "Monitor Samsung 24''", preco: 899.00, estoque: 8, categoria: "Informática" },
+            { codigo: "IMP-LAS-005", nome: "Impressora Laser HP", preco: 1250.00, estoque: 5, categoria: "Escritório" },
+            { codigo: "SSD-500-006", nome: "SSD 500GB Kingston", preco: 299.90, estoque: 22, categoria: "Informática" },
+            { codigo: "MEM-16G-007", nome: "Memória RAM 16GB", preco: 349.90, estoque: 12, categoria: "Informática" },
+            { codigo: "WEB-CAM-008", nome: "Webcam Full HD", preco: 199.90, estoque: 7, categoria: "Informática" },
+            { codigo: "HD-EXT-009", nome: "HD Externo 1TB", preco: 299.90, estoque: 9, categoria: "Informática" },
+            { codigo: "ROTE-AC-010", nome: "Roteador AC1200", preco: 179.90, estoque: 14, categoria: "Rede" }
+        ];
+        
+        // Dados de exemplo - Clientes com nomes reais
+        const clientesExemplo = [
+            { id: 1, nome: "Álvaro Silva", email: "alvaro.silva@email.com", telefone: "(11) 99999-9999", status: "em aberto", fatura: { numero: "FAT-001", valor: "R$ 1.250,00", vencimento: "15/08/2023" } },
+            { id: 2, nome: "Vitor Santos", email: "vitor.santos@email.com", telefone: "(11) 88888-8888", status: "em dia", fatura: { numero: "FAT-002", valor: "R$ 890,00", vencimento: "20/08/2023" } },
+            { id: 3, nome: "Geovanna Lima", email: "geovanna.lima@email.com", telefone: "(11) 77777-7777", status: "dados faltando", dadosFaltantes: ["CNPJ", "Endereço completo"] },
+            { id: 4, nome: "Kathy Oliveira", email: "kathy.oliveira@email.com", telefone: "(11) 66666-6666", status: "em aberto", fatura: { numero: "FAT-003", valor: "R$ 2.150,00", vencimento: "10/08/2023" } },
+            { id: 5, nome: "Xande Costa", email: "xande.costa@email.com", telefone: "(11) 55555-5555", status: "em dia", fatura: { numero: "FAT-004", valor: "R$ 550,00", vencimento: "25/08/2023" } },
+            { id: 6, nome: "Artur Pereira", email: "artur.pereira@email.com", telefone: "(11) 44444-4444", status: "em dia", fatura: { numero: "FAT-005", valor: "R$ 1.890,00", vencimento: "05/09/2023" } },
+            { id: 7, nome: "Mariana Rocha", email: "mariana.rocha@email.com", telefone: "(11) 33333-3333", status: "em aberto", fatura: { numero: "FAT-006", valor: "R$ 3.250,00", vencimento: "12/08/2023" } },
+            { id: 8, nome: "Ricardo Almeida", email: "ricardo.almeida@email.com", telefone: "(11) 22222-2222", status: "dados faltando", dadosFaltantes: ["Telefone", "Email"] }
+        ];
+        
+        const pedidosExemplo = [
+            { numero: "PED1001", cliente: "Álvaro Silva", valor: 3250.00, data: "10/08/2023", status: "Entregue" },
+            { numero: "PED1002", cliente: "Vitor Santos", valor: 338.80, data: "11/08/2023", status: "Processando" },
+            { numero: "PED1003", cliente: "Geovanna Lima", valor: 899.00, data: "12/08/2023", status: "Cancelado" },
+            { numero: "PED1004", cliente: "Kathy Oliveira", valor: 1250.00, data: "13/08/2023", status: "Entregue" },
+            { numero: "PED1005", cliente: "Xande Costa", valor: 249.90, data: "14/08/2023", status: "Processando" },
+            { numero: "PED1006", cliente: "Artur Pereira", valor: 649.80, data: "15/08/2023", status: "Entregue" },
+            { numero: "PED1007", cliente: "Mariana Rocha", valor: 179.90, data: "16/08/2023", status: "Processando" }
+        ];
+        
         const estadosBrasileiros = [
             'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 
             'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 
             'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
         ];
         
-        const clientesExemplo = [
-            { id: 1, nome: "Cliente A", email: "clientea@email.com", telefone: "(11) 99999-9999", status: "em aberto", fatura: { numero: "FAT-001", valor: "R$ 1.250,00", vencimento: "15/08/2023" } },
-            { id: 2, nome: "Cliente B", email: "clienteb@email.com", telefone: "(11) 88888-8888", status: "em dia", fatura: { numero: "FAT-002", valor: "R$ 890,00", vencimento: "20/08/2023" } },
-            { id: 3, nome: "Cliente C", email: "clientec@email.com", telefone: "(11) 77777-7777", status: "dados faltando", dadosFaltantes: ["CNPJ", "Endereço completo"] },
-            { id: 4, nome: "Cliente D", email: "cliented@email.com", telefone: "(11) 66666-6666", status: "em aberto", fatura: { numero: "FAT-003", valor: "R$ 2.150,00", vencimento: "10/08/2023" } },
-            { id: 5, nome: "Cliente E", email: "clientee@email.com", telefone: "(11) 55555-5555", status: "em dia", fatura: { numero: "FAT-004", valor: "R$ 550,00", vencimento: "25/08/2023" } }
-        ];
-        
-        const produtosExemplo = [
-            { codigo: "PROD001", nome: "Notebook Dell i7", preco: 3250.00, estoque: 15, categoria: "Informática" },
-            { codigo: "PROD002", nome: "Mouse Sem Fio", preco: 89.90, estoque: 42, categoria: "Informática" },
-            { codigo: "PROD003", nome: "Teclado Mecânico", preco: 249.90, estoque: 18, categoria: "Informática" },
-            { codigo: "PROD004", nome: "Monitor 24''", preco: 899.00, estoque: 8, categoria: "Informática" },
-            { codigo: "PROD005", nome: "Impressora Laser", preco: 1250.00, estoque: 5, categoria: "Escritório" }
-        ];
-        
-        const pedidosExemplo = [
-            { numero: "PED1001", cliente: "Cliente A", valor: 3250.00, data: "10/08/2023", status: "Entregue" },
-            { numero: "PED1002", cliente: "Cliente B", valor: 338.80, data: "11/08/2023", status: "Processando" },
-            { numero: "PED1003", cliente: "Cliente C", valor: 899.00, data: "12/08/2023", status: "Cancelado" },
-            { numero: "PED1004", cliente: "Cliente D", valor: 1250.00, data: "13/08/2023", status: "Entregue" },
-            { numero: "PED1005", cliente: "Cliente E", valor: 249.90, data: "14/08/2023", status: "Processando" }
-        ];
-        
         let savedConfigurations = [
-            { empresa: 'EMP001', produto: 'PROD001', porcentagem: 12, estados: ['SP', 'RJ', 'MG'], synced: true },
-            { empresa: 'EMP002', produto: 'PROD005', porcentagem: 7, estados: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'PA', 'PB', 'PR', 'PE', 'PI', 'RN', 'RS', 'RO', 'RR', 'SC', 'SE', 'TO'], synced: false }
+            { empresa: 'EMP001', produto: 'NB-DELL-001', porcentagem: 12, estados: ['SP', 'RJ', 'MG'], synced: true },
+            { empresa: 'EMP002', produto: 'IMP-LAS-005', porcentagem: 7, estados: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'PA', 'PB', 'PR', 'PE', 'PI', 'RN', 'RS', 'RO', 'RR', 'SC', 'SE', 'TO'], synced: false }
         ];
         
         let exportHistory = [];
@@ -1251,8 +1298,8 @@
                             const div = document.createElement('div');
                             div.className = 'product-option';
                             div.setAttribute('data-code', p.codigo);
-                            div.textContent = `${p.codigo} - ${p.nome}`;
-                            div.style.padding = '5px';
+                            div.textContent = `${p.codigo} - ${p.nome} - R$ ${p.preco.toFixed(2)}`;
+                            div.style.padding = '8px';
                             div.style.cursor = 'pointer';
                             div.style.borderBottom = '1px solid #eee';
                             
@@ -1265,7 +1312,7 @@
                         });
                         resultsContainer.classList.remove('hidden');
                     } else {
-                        resultsContainer.innerHTML = '<div style="padding: 5px;">Nenhum produto encontrado</div>';
+                        resultsContainer.innerHTML = '<div style="padding: 8px;">Nenhum produto encontrado</div>';
                         resultsContainer.classList.remove('hidden');
                     }
                 }
@@ -1609,41 +1656,55 @@
                     return;
                 }
                 
+                // Criar tabela para exibir as configurações
+                let tableHTML = `
+                    <table class="tax-config-table">
+                        <thead>
+                            <tr>
+                                <th>Empresa</th>
+                                <th>Produto</th>
+                                <th>Porcentagem</th>
+                                <th>Estados</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
                 savedConfigurations.forEach((config, index) => {
-                    const div = document.createElement('div');
-                    div.style.display = 'flex';
-                    div.style.justifyContent = 'space-between';
-                    div.style.alignItems = 'center';
-                    div.style.padding = '10px';
-                    div.style.background = '#f8f9fa';
-                    div.style.borderRadius = '5px';
-                    div.style.marginBottom = '10px';
-                    
                     const estadosText = config.estados.length === estadosBrasileiros.length ? 
-                        'Todos os estados' : 
+                        'Todos' : 
                         config.estados.join(', ');
                     
-                    div.innerHTML = `
-                        <div>
-                            <strong>${config.empresa} - ${config.produto}</strong>
-                            <div>${config.porcentagem}% | ${estadosText}</div>
-                            <div class="tax-status">
+                    tableHTML += `
+                        <tr>
+                            <td>${config.empresa}</td>
+                            <td>${config.produto}</td>
+                            <td>${config.porcentagem}%</td>
+                            <td>${estadosText}</td>
+                            <td>
                                 <span class="status-indicator ${config.synced ? 'status-synced' : 'status-pending'}"></span>
                                 ${config.synced ? 'Sincronizado' : 'Pendente'}
-                            </div>
-                        </div>
-                        <div>
-                            <button class="btn btn-primary sync-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
-                                <i class="fas fa-sync-alt"></i> Sincronizar
-                            </button>
-                            <button class="btn btn-danger delete-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
-                                <i class="fas fa-trash"></i> Excluir
-                            </button>
-                        </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-primary sync-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
+                                    <i class="fas fa-sync-alt"></i> Sincronizar
+                                </button>
+                                <button class="btn btn-danger delete-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
+                                    <i class="fas fa-trash"></i> Excluir
+                                </button>
+                            </td>
+                        </tr>
                     `;
-                    
-                    container.appendChild(div);
                 });
+                
+                tableHTML += `
+                        </tbody>
+                    </table>
+                `;
+                
+                container.innerHTML = tableHTML;
                 
                 // Adicionar eventos aos botões
                 document.querySelectorAll('.sync-config').forEach(btn => {
