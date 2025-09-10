@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ferramenta de Automação - Integração Winthor</title>
+    <title>Sistema ERP Integrado - Automação Empresarial</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -17,6 +17,9 @@
             --dark: #2c3e50;
             --success: #2ecc71;
             --warning: #f39c12;
+            --erp-bg: #1e3a5f;
+            --sidebar-bg: #2c3e50;
+            --header-bg: #2c3e50;
         }
         
         * {
@@ -30,19 +33,64 @@
             background-color: #f5f7fa;
             color: #333;
             padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .erp-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--erp-bg) 0%, #15243b 100%);
+            z-index: -2;
+            opacity: 0.9;
+        }
+        
+        .erp-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200px;
+            height: 100%;
+            background-color: var(--sidebar-bg);
+            color: white;
+            padding: 20px 0;
+            z-index: -1;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+        }
+        
+        .erp-menu-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid #3a516e;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .erp-menu-item:hover {
+            background-color: #3a516e;
+        }
+        
+        .erp-content {
+            margin-left: 220px;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
         }
         
         .integration-container {
             max-width: 1200px;
-            margin: 0 auto;
+            margin: 20px auto;
             background: white;
             border-radius: 10px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
             overflow: hidden;
+            z-index: 1000;
+            position: relative;
         }
         
         .integration-header {
-            background-color: var(--primary);
+            background-color: var(--header-bg);
             color: white;
             padding: 15px 20px;
             display: flex;
@@ -245,6 +293,15 @@
             background-color: #e67e22;
         }
         
+        .btn-danger {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
         .integration-footer {
             padding: 15px 20px;
             background-color: #f8f9fa;
@@ -328,22 +385,6 @@
             transform: translateX(26px);
         }
         
-        .overlay-demo {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.7);
-            z-index: 999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            font-size: 24px;
-            display: none;
-        }
-        
         .floating-button {
             position: fixed;
             bottom: 20px;
@@ -382,6 +423,14 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
             z-index: 2000;
             display: none;
+        }
+        
+        .notification.error {
+            background-color: var(--accent);
+        }
+        
+        .notification.info {
+            background-color: var(--secondary);
         }
         
         .client-list {
@@ -437,9 +486,206 @@
         .hidden {
             display: none;
         }
+        
+        .erp-data-panel {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            color: white;
+        }
+        
+        .erp-data-title {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #3498db;
+        }
+        
+        .erp-data-content {
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        
+        .progress-bar {
+            height: 5px;
+            background-color: #3498db;
+            width: 0;
+            transition: width 0.5s;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+        
+        .tax-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .status-synced {
+            background-color: var(--success);
+        }
+        
+        .status-pending {
+            background-color: var(--warning);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .data-table th, .data-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .data-table th {
+            background-color: #f2f2f2;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        .log-container {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .log-time {
+            color: #666;
+            margin-right: 10px;
+        }
+        
+        .log-success {
+            color: var(--success);
+        }
+        
+        .log-error {
+            color: var(--accent);
+        }
+        
+        .log-warning {
+            color: var(--warning);
+        }
+        
+        .log-info {
+            color: var(--secondary);
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .search-box input {
+            flex: 1;
+        }
+        
+        .search-box button {
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
+    <div class="erp-background"></div>
+    
+    <div class="erp-menu">
+        <div class="erp-menu-item"><i class="fas fa-home"></i> Dashboard</div>
+        <div class="erp-menu-item"><i class="fas fa-users"></i> Clientes</div>
+        <div class="erp-menu-item"><i class="fas fa-box"></i> Produtos</div>
+        <div class="erp-menu-item"><i class="fas fa-file-invoice"></i> Pedidos</div>
+        <div class="erp-menu-item"><i class="fas fa-chart-line"></i> Relatórios</div>
+        <div class="erp-menu-item"><i class="fas fa-calculator"></i> Fiscal</div>
+        <div class="erp-menu-item"><i class="fas fa-cog"></i> Configurações</div>
+    </div>
+    
+    <div class="erp-content">
+        <h2><i class="fas fa-database"></i> Sistema ERP Empresarial</h2>
+        <p>Bem-vindo ao sistema integrado de gestão empresarial</p>
+        
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-value">154</div>
+                <div class="stat-label">Pedidos Hoje</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">R$ 42.580,00</div>
+                <div class="stat-label">Faturamento Diário</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">87%</div>
+                <div class="stat-label">Eficiência Operacional</div>
+            </div>
+        </div>
+        
+        <div class="erp-data-panel">
+            <div class="erp-data-title">Atividades Recentes</div>
+            <div class="erp-data-content">
+[12:30] - Pedido 54621 finalizado - Cliente: Magazine Silva
+[12:15] - Nota fiscal 35892 emitida
+[11:40] - Usuário ADM fez login no sistema
+[10:55] - Atualização de preços concluída
+[10:30] - Backup automático realizado
+            </div>
+        </div>
+    </div>
+
     <div class="integration-mode">
         <span class="mode-label">Modo sobreposto</span>
         <label class="mode-switch">
@@ -453,17 +699,13 @@
         Operação realizada com sucesso!
     </div>
 
-    <div class="overlay-demo" id="overlay-demo">
-        <div>Tela do Winthor/Sistema Principal</div>
-    </div>
-
     <div class="floating-button" id="open-tool">
         <i class="fas fa-bolt"></i>
     </div>
 
     <div class="integration-container" id="integration-tool">
         <div class="integration-header">
-            <div class="integration-title">Ferramenta de Automação - Winthor</div>
+            <div class="integration-title"><i class="fas fa-bolt"></i> Ferramenta de Automação - ERP Integrado</div>
             <div class="integration-controls">
                 <button class="integration-btn" id="minimize-tool"><i class="fas fa-minus"></i></button>
                 <button class="integration-btn" id="close-tool"><i class="fas fa-times"></i></button>
@@ -483,18 +725,37 @@
                     <div class="module-item" data-module="comunicacao">
                         <i class="fas fa-envelope"></i> Comunicação
                     </div>
+                    <div class="module-item" data-module="dashboard">
+                        <i class="fas fa-chart-bar"></i> Dashboard
+                    </div>
                 </div>
                 
                 <div class="integration-module">
                     <div class="module-title">INTEGRAÇÕES</div>
                     <div class="module-item">
-                        <i class="fas fa-database"></i> Winthor
+                        <i class="fas fa-database"></i> Sistema ERP
                     </div>
                     <div class="module-item">
                         <i class="fas fa-shopping-cart"></i> E-commerce
                     </div>
                     <div class="module-item">
                         <i class="fas fa-truck"></i> Sistema de Entregas
+                    </div>
+                    <div class="module-item">
+                        <i class="fas fa-money-bill-wave"></i> Gateway de Pagamento
+                    </div>
+                </div>
+                
+                <div class="integration-module">
+                    <div class="module-title">CONEXÕES</div>
+                    <div class="module-item">
+                        <i class="fas fa-plug"></i> Banco de Dados
+                    </div>
+                    <div class="module-item">
+                        <i class="fas fa-server"></i> Servidor ERP
+                    </div>
+                    <div class="module-item">
+                        <i class="fas fa-cloud"></i> API Externa
                     </div>
                 </div>
             </div>
@@ -512,17 +773,30 @@
                         
                         <div class="form-group">
                             <label for="empresa">Código da Empresa</label>
-                            <input type="text" id="empresa" placeholder="Digite o código da empresa">
+                            <select id="empresa">
+                                <option value="">Selecione uma empresa</option>
+                                <option value="EMP001">EMP001 - Matriz</option>
+                                <option value="EMP002">EMP002 - Filial SP</option>
+                                <option value="EMP003">EMP003 - Filial RJ</option>
+                            </select>
                         </div>
                         
                         <div class="form-group">
                             <label for="produto">Código do Produto</label>
-                            <input type="text" id="produto" placeholder="Digite o código do produto">
+                            <div class="search-box">
+                                <input type="text" id="produto" placeholder="Digite o código ou nome do produto">
+                                <button class="btn btn-primary" id="search-product"><i class="fas fa-search"></i></button>
+                            </div>
+                            <div id="product-results" class="hidden">
+                                <div class="product-option" data-code="PROD001">PROD001 - Notebook Dell i7</div>
+                                <div class="product-option" data-code="PROD002">PROD002 - Mouse Sem Fio</div>
+                                <div class="product-option" data-code="PROD003">PROD003 - Teclado Mecânico</div>
+                            </div>
                         </div>
                         
                         <div class="form-group">
                             <label for="porcentagem">Porcentagem de Tributação (%)</label>
-                            <input type="number" id="porcentagem" placeholder="Digite a porcentagem">
+                            <input type="number" id="porcentagem" placeholder="Digite a porcentagem" min="0" max="100" step="0.01">
                         </div>
                         
                         <div class="form-group">
@@ -540,18 +814,30 @@
                             <button class="btn btn-primary" id="save-tax-config">
                                 <i class="fas fa-save"></i> Salvar Configuração
                             </button>
-                            <button class="btn btn-success" id="apply-tax-winthor">
-                                <i class="fas fa-check-circle"></i> Aplicar no Winthor
+                            <button class="btn btn-success" id="apply-tax-erp">
+                                <i class="fas fa-check-circle"></i> Aplicar no ERP
+                            </button>
+                            <button class="btn btn-warning" id="simulate-tax">
+                                <i class="fas fa-calculator"></i> Simular Tributação
                             </button>
                         </div>
+                        
+                        <div class="progress-bar" id="tax-progress"></div>
                     </div>
                     
                     <div class="integration-card">
                         <div class="card-title">Configurações de Tributação Salvas</div>
-                        <p>Estas configurações serão sincronizadas com o Winthor automaticamente.</p>
+                        <p>Estas configurações serão sincronizadas com o ERP automaticamente.</p>
                         
                         <div id="saved-configurations" style="margin-top: 15px;">
                             <!-- Configurações salvas serão preenchidas via JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Log de Operações</div>
+                        <div class="log-container" id="tax-log">
+                            <div class="log-entry"><span class="log-time">[12:30:45]</span> <span class="log-info">Sistema de tributação inicializado</span></div>
                         </div>
                     </div>
                 </div>
@@ -560,7 +846,7 @@
                 <div id="exportacao-content" class="module-content hidden">
                     <div class="content-header">
                         <div class="content-title">Exportação de Dados</div>
-                        <div class="content-description">Exporte dados do Winthor para diversos formatos</div>
+                        <div class="content-description">Exporte dados do ERP para diversos formatos</div>
                     </div>
                     
                     <div class="integration-card">
@@ -573,12 +859,21 @@
                                 <option value="clientes">Clientes</option>
                                 <option value="pedidos">Pedidos</option>
                                 <option value="tributacao">Configurações de Tributação</option>
+                                <option value="estoque">Estoque</option>
                             </select>
                         </div>
                         
                         <div class="form-group">
-                            <label for="export-filters">Filtros (opcional)</label>
-                            <input type="text" id="export-filters" placeholder="Ex: código, data, status...">
+                            <label for="date-range">Período (opcional)</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="date" id="start-date" placeholder="Data inicial">
+                                <input type="date" id="end-date" placeholder="Data final">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="export-filters">Filtros Adicionais (opcional)</label>
+                            <input type="text" id="export-filters" placeholder="Ex: código, status, categoria...">
                         </div>
                         
                         <div class="export-options">
@@ -591,7 +886,20 @@
                             <div class="export-btn" data-format="pdf">
                                 <i class="fas fa-file-pdf"></i> PDF
                             </div>
+                            <div class="export-btn" data-format="json">
+                                <i class="fas fa-file-code"></i> JSON
+                            </div>
                         </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Pré-visualização dos Dados</div>
+                        <div id="data-preview">
+                            <p>Selecione um tipo de dados e clique em "Visualizar" para ver uma amostra.</p>
+                        </div>
+                        <button class="btn btn-primary" id="preview-data" style="margin-top: 10px;">
+                            <i class="fas fa-eye"></i> Visualizar Dados
+                        </button>
                     </div>
                     
                     <div class="integration-card">
@@ -615,11 +923,34 @@
                         
                         <div class="form-group">
                             <label for="client-filter">Filtrar Clientes</label>
-                            <input type="text" id="client-filter" placeholder="Digite nome, código ou status...">
+                            <div class="search-box">
+                                <input type="text" id="client-filter" placeholder="Digite nome, código ou status...">
+                                <button class="btn btn-primary" id="search-client"><i class="fas fa-search"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="client-group">Grupo de Clientes</label>
+                            <select id="client-group">
+                                <option value="todos">Todos os Clientes</option>
+                                <option value="inadimplentes">Com Pagamentos em Atraso</option>
+                                <option value="ativos">Clientes Ativos</option>
+                                <option value="inativos">Clientes Inativos</option>
+                                <option value="dados-faltando">Com Dados Faltando</option>
+                            </select>
                         </div>
                         
                         <div class="client-list" id="client-list">
                             <!-- Lista de clientes será preenchida via JavaScript -->
+                        </div>
+                        
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-primary" id="select-all-clients">
+                                <i class="fas fa-check-square"></i> Selecionar Todos
+                            </button>
+                            <button class="btn" id="deselect-all-clients" style="background: #f8f9fa;">
+                                <i class="fas fa-times-circle"></i> Desmarcar Todos
+                            </button>
                         </div>
                     </div>
                     
@@ -631,6 +962,8 @@
                             <select id="message-type">
                                 <option value="cobranca">Lembrete de Cobrança</option>
                                 <option value="dados-faltando">Dados Faltando</option>
+                                <option value="promocao">Promoções</option>
+                                <option value="novidades">Novidades</option>
                                 <option value="personalizada">Mensagem Personalizada</option>
                             </select>
                         </div>
@@ -645,19 +978,102 @@
                             <textarea id="message-content" rows="5" placeholder="Digite o conteúdo da mensagem..."></textarea>
                         </div>
                         
-                        <div class="message-template">
+                        <div class="message-template" id="message-template">
                             <strong>Modelo de Cobrança:</strong> 
                             <p>Prezado(a) {cliente}, identificamos que sua fatura {numero} no valor de {valor} está em aberto. Solicitamos o pagamento até {data} para evitar interrupção dos serviços.</p>
                         </div>
                         
-                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
                             <button class="btn btn-primary" id="send-email">
                                 <i class="fas fa-envelope"></i> Enviar E-mail
                             </button>
                             <button class="btn btn-success" id="send-whatsapp">
                                 <i class="fab fa-whatsapp"></i> Enviar WhatsApp
                             </button>
+                            <button class="btn btn-warning" id="test-message">
+                                <i class="fas fa-vial"></i> Testar Mensagem
+                            </button>
+                            <button class="btn" id="save-template" style="background: #f8f9fa;">
+                                <i class="fas fa-save"></i> Salvar Modelo
+                            </button>
                         </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Estatísticas de Envio</div>
+                        <div id="sending-stats">
+                            <p>Nenhuma mensagem enviada ainda.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conteúdo de Dashboard -->
+                <div id="dashboard-content" class="module-content hidden">
+                    <div class="content-header">
+                        <div class="content-title">Dashboard de Automação</div>
+                        <div class="content-description">Visão geral das operações de automação</div>
+                    </div>
+                    
+                    <div class="dashboard-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="stat-configs">0</div>
+                            <div class="stat-label">Configurações de Tributação</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="stat-exports">0</div>
+                            <div class="stat-label">Exportações Realizadas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="stat-messages">0</div>
+                            <div class="stat-label">Mensagens Enviadas</div>
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Atividades Recentes de Automação</div>
+                        <div class="log-container" id="dashboard-log">
+                            <div class="log-entry"><span class="log-time">[12:30:45]</span> <span class="log-info">Sistema de automação inicializado</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Status das Integrações</div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Integração</th>
+                                    <th>Status</th>
+                                    <th>Última Sincronização</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Sistema ERP</td>
+                                    <td><span class="status-indicator status-synced"></span> Conectado</td>
+                                    <td id="erp-sync-time">12:30:45</td>
+                                    <td><button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;"><i class="fas fa-sync"></i> Sincronizar</button></td>
+                                </tr>
+                                <tr>
+                                    <td>E-commerce</td>
+                                    <td><span class="status-indicator status-synced"></span> Conectado</td>
+                                    <td>12:15:22</td>
+                                    <td><button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;"><i class="fas fa-sync"></i> Sincronizar</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Sistema de Entregas</td>
+                                    <td><span class="status-indicator status-pending"></span> Pendente</td>
+                                    <td>10:45:18</td>
+                                    <td><button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;"><i class="fas fa-plug"></i> Conectar</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Gateway de Pagamento</td>
+                                    <td><span class="status-indicator status-synced"></span> Conectado</td>
+                                    <td>11:20:33</td>
+                                    <td><button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;"><i class="fas fa-sync"></i> Sincronizar</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -665,13 +1081,13 @@
         
         <div class="integration-footer">
             <div class="footer-info">
-                Conectado ao Winthor | Status: <span style="color: var(--success);">Online</span>
+                Conectado ao ERP | Status: <span style="color: var(--success);">Online</span> | Última sincronização: <span id="last-sync">12:30:45</span>
             </div>
             <div class="footer-actions">
-                <button class="btn" style="background: #f8f9fa;">
+                <button class="btn" style="background: #f8f9fa;" id="sync-all">
                     <i class="fas fa-sync"></i> Sincronizar Tudo
                 </button>
-                <button class="btn btn-primary">
+                <button class="btn btn-primary" id="configure-connections">
                     <i class="fas fa-plug"></i> Configurar Conexões
                 </button>
             </div>
@@ -687,26 +1103,45 @@
         ];
         
         const clientesExemplo = [
-            { id: 1, nome: "Cliente A", email: "clientea@email.com", telefone: "(11) 99999-9999", status: "em aberto" },
-            { id: 2, nome: "Cliente B", email: "clienteb@email.com", telefone: "(11) 88888-8888", status: "em dia" },
-            { id: 3, nome: "Cliente C", email: "clientec@email.com", telefone: "(11) 77777-7777", status: "dados faltando" },
-            { id: 4, nome: "Cliente D", email: "cliented@email.com", telefone: "(11) 66666-6666", status: "em aberto" },
-            { id: 5, nome: "Cliente E", email: "clientee@email.com", telefone: "(11) 55555-5555", status: "em dia" }
+            { id: 1, nome: "Cliente A", email: "clientea@email.com", telefone: "(11) 99999-9999", status: "em aberto", fatura: { numero: "FAT-001", valor: "R$ 1.250,00", vencimento: "15/08/2023" } },
+            { id: 2, nome: "Cliente B", email: "clienteb@email.com", telefone: "(11) 88888-8888", status: "em dia", fatura: { numero: "FAT-002", valor: "R$ 890,00", vencimento: "20/08/2023" } },
+            { id: 3, nome: "Cliente C", email: "clientec@email.com", telefone: "(11) 77777-7777", status: "dados faltando", dadosFaltantes: ["CNPJ", "Endereço completo"] },
+            { id: 4, nome: "Cliente D", email: "cliented@email.com", telefone: "(11) 66666-6666", status: "em aberto", fatura: { numero: "FAT-003", valor: "R$ 2.150,00", vencimento: "10/08/2023" } },
+            { id: 5, nome: "Cliente E", email: "clientee@email.com", telefone: "(11) 55555-5555", status: "em dia", fatura: { numero: "FAT-004", valor: "R$ 550,00", vencimento: "25/08/2023" } }
+        ];
+        
+        const produtosExemplo = [
+            { codigo: "PROD001", nome: "Notebook Dell i7", preco: 3250.00, estoque: 15, categoria: "Informática" },
+            { codigo: "PROD002", nome: "Mouse Sem Fio", preco: 89.90, estoque: 42, categoria: "Informática" },
+            { codigo: "PROD003", nome: "Teclado Mecânico", preco: 249.90, estoque: 18, categoria: "Informática" },
+            { codigo: "PROD004", nome: "Monitor 24''", preco: 899.00, estoque: 8, categoria: "Informática" },
+            { codigo: "PROD005", nome: "Impressora Laser", preco: 1250.00, estoque: 5, categoria: "Escritório" }
+        ];
+        
+        const pedidosExemplo = [
+            { numero: "PED1001", cliente: "Cliente A", valor: 3250.00, data: "10/08/2023", status: "Entregue" },
+            { numero: "PED1002", cliente: "Cliente B", valor: 338.80, data: "11/08/2023", status: "Processando" },
+            { numero: "PED1003", cliente: "Cliente C", valor: 899.00, data: "12/08/2023", status: "Cancelado" },
+            { numero: "PED1004", cliente: "Cliente D", valor: 1250.00, data: "13/08/2023", status: "Entregue" },
+            { numero: "PED1005", cliente: "Cliente E", valor: 249.90, data: "14/08/2023", status: "Processando" }
         ];
         
         let savedConfigurations = [
-            { empresa: 'EMP123', produto: 'PROD456', porcentagem: 12, estados: ['SP', 'RJ', 'MG'] },
-            { empresa: 'EMP789', produto: 'PROD101', porcentagem: 7, estados: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'PA', 'PB', 'PR', 'PE', 'PI', 'RN', 'RS', 'RO', 'RR', 'SC', 'SE', 'TO'] }
+            { empresa: 'EMP001', produto: 'PROD001', porcentagem: 12, estados: ['SP', 'RJ', 'MG'], synced: true },
+            { empresa: 'EMP002', produto: 'PROD005', porcentagem: 7, estados: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'PA', 'PB', 'PR', 'PE', 'PI', 'RN', 'RS', 'RO', 'RR', 'SC', 'SE', 'TO'], synced: false }
         ];
+        
+        let exportHistory = [];
+        let messageStats = { total: 0, email: 0, whatsapp: 0 };
         
         document.addEventListener('DOMContentLoaded', function() {
             const integrationTool = document.getElementById('integration-tool');
-            const overlayDemo = document.getElementById('overlay-demo');
             const openToolButton = document.getElementById('open-tool');
             const closeToolButton = document.getElementById('close-tool');
             const minimizeToolButton = document.getElementById('minimize-tool');
             const modeToggle = document.getElementById('mode-toggle');
             const notification = document.getElementById('notification');
+            const taxProgress = document.getElementById('tax-progress');
             
             // Inicializar estados
             initStates();
@@ -717,11 +1152,22 @@
             // Renderizar configurações salvas
             renderSavedConfigurations();
             
+            // Atualizar histórico de exportação
+            updateExportHistory();
+            
+            // Atualizar último horário de sincronização
+            updateLastSync();
+            
+            // Configurar templates de mensagem
+            setupMessageTemplates();
+            
+            // Atualizar estatísticas do dashboard
+            updateDashboardStats();
+            
             // Alternar entre modo sobreposto e integrado
             modeToggle.addEventListener('change', function() {
                 if (this.checked) {
                     // Modo integrado (ferramenta como parte do sistema)
-                    overlayDemo.style.display = 'none';
                     integrationTool.style.position = 'relative';
                     integrationTool.style.width = '100%';
                     integrationTool.style.maxWidth = '1200px';
@@ -743,30 +1189,26 @@
             // Abrir ferramenta
             openToolButton.addEventListener('click', function() {
                 integrationTool.style.display = 'block';
-                overlayDemo.style.display = 'flex';
                 this.style.display = 'none';
             });
             
             // Fechar ferramenta
             closeToolButton.addEventListener('click', function() {
                 integrationTool.style.display = 'none';
-                overlayDemo.style.display = 'none';
                 openToolButton.style.display = 'flex';
             });
             
             // Minimizar ferramenta
             minimizeToolButton.addEventListener('click', function() {
                 integrationTool.style.display = 'none';
-                overlayDemo.style.display = 'none';
                 openToolButton.style.display = 'flex';
             });
             
             // Selecionar todos os estados
             const selectAll = document.getElementById('select-all-states');
-            const stateCheckboxes = document.querySelectorAll('.states-selection input[type="checkbox"]');
             
             selectAll.addEventListener('change', function() {
-                stateCheckboxes.forEach(checkbox => {
+                document.querySelectorAll('.states-selection input[type="checkbox"]').forEach(checkbox => {
                     checkbox.checked = selectAll.checked;
                 });
             });
@@ -784,7 +1226,49 @@
                     const module = this.getAttribute('data-module');
                     moduleContents.forEach(content => content.classList.add('hidden'));
                     document.getElementById(`${module}-content`).classList.remove('hidden');
+                    
+                    // Atualizar dashboard se for o módulo selecionado
+                    if (module === 'dashboard') {
+                        updateDashboardStats();
+                    }
                 });
+            });
+            
+            // Pesquisar produto
+            document.getElementById('search-product').addEventListener('click', function() {
+                const searchTerm = document.getElementById('produto').value.toLowerCase();
+                const resultsContainer = document.getElementById('product-results');
+                
+                if (searchTerm) {
+                    const filteredProducts = produtosExemplo.filter(p => 
+                        p.codigo.toLowerCase().includes(searchTerm) || 
+                        p.nome.toLowerCase().includes(searchTerm)
+                    );
+                    
+                    if (filteredProducts.length > 0) {
+                        resultsContainer.innerHTML = '';
+                        filteredProducts.forEach(p => {
+                            const div = document.createElement('div');
+                            div.className = 'product-option';
+                            div.setAttribute('data-code', p.codigo);
+                            div.textContent = `${p.codigo} - ${p.nome}`;
+                            div.style.padding = '5px';
+                            div.style.cursor = 'pointer';
+                            div.style.borderBottom = '1px solid #eee';
+                            
+                            div.addEventListener('click', function() {
+                                document.getElementById('produto').value = p.codigo;
+                                resultsContainer.classList.add('hidden');
+                            });
+                            
+                            resultsContainer.appendChild(div);
+                        });
+                        resultsContainer.classList.remove('hidden');
+                    } else {
+                        resultsContainer.innerHTML = '<div style="padding: 5px;">Nenhum produto encontrado</div>';
+                        resultsContainer.classList.remove('hidden');
+                    }
+                }
             });
             
             // Salvar configuração de tributação
@@ -813,11 +1297,15 @@
                     empresa,
                     produto,
                     porcentagem,
-                    estados: selectedStates
+                    estados: selectedStates,
+                    synced: false
                 });
                 
                 // Atualizar a lista de configurações salvas
                 renderSavedConfigurations();
+                
+                // Adicionar ao log
+                addLog('tributacao', `Nova configuração salva: ${empresa} - ${produto}`, 'success');
                 
                 // Limpar formulário
                 document.getElementById('empresa').value = '';
@@ -827,12 +1315,13 @@
                     checkbox.checked = false;
                 });
                 document.getElementById('select-all-states').checked = false;
+                document.getElementById('product-results').classList.add('hidden');
                 
                 showNotification('Configuração salva com sucesso!');
             });
             
-            // Aplicar tributação no Winthor
-            document.getElementById('apply-tax-winthor').addEventListener('click', function() {
+            // Aplicar tributação no ERP
+            document.getElementById('apply-tax-erp').addEventListener('click', function() {
                 const empresa = document.getElementById('empresa').value;
                 const produto = document.getElementById('produto').value;
                 const porcentagem = document.getElementById('porcentagem').value;
@@ -852,10 +1341,93 @@
                     return;
                 }
                 
-                // Simular aplicação no Winthor
-                setTimeout(() => {
-                    showNotification('Tributação aplicada com sucesso no Winthor!');
-                }, 1500);
+                // Simular aplicação no ERP com barra de progresso
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 5;
+                    taxProgress.style.width = `${progress}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        showNotification('Tributação aplicada com sucesso no ERP!');
+                        
+                        // Adicionar à lista de configurações
+                        savedConfigurations.push({
+                            empresa,
+                            produto,
+                            porcentagem,
+                            estados: selectedStates,
+                            synced: true
+                        });
+                        
+                        renderSavedConfigurations();
+                        
+                        // Adicionar ao log
+                        addLog('tributacao', `Tributação aplicada no ERP: ${empresa} - ${produto}`, 'success');
+                        
+                        // Limpar formulário
+                        document.getElementById('empresa').value = '';
+                        document.getElementById('produto').value = '';
+                        document.getElementById('porcentagem').value = '';
+                        document.querySelectorAll('.states-selection input[type="checkbox"]').forEach(checkbox => {
+                            checkbox.checked = false;
+                        });
+                        document.getElementById('select-all-states').checked = false;
+                        document.getElementById('product-results').classList.add('hidden');
+                        
+                        // Resetar barra de progresso
+                        setTimeout(() => {
+                            taxProgress.style.width = '0';
+                        }, 1000);
+                    }
+                }, 100);
+            });
+            
+            // Simular tributação
+            document.getElementById('simulate-tax').addEventListener('click', function() {
+                const empresa = document.getElementById('empresa').value;
+                const produto = document.getElementById('produto').value;
+                const porcentagem = document.getElementById('porcentagem').value;
+                
+                if (!empresa || !produto || !porcentagem) {
+                    showNotification('Preencha todos os campos obrigatórios', 'error');
+                    return;
+                }
+                
+                const selectedStates = [];
+                document.querySelectorAll('.states-selection input[type="checkbox"]:checked').forEach(checkbox => {
+                    selectedStates.push(checkbox.value);
+                });
+                
+                if (selectedStates.length === 0) {
+                    showNotification('Selecione pelo menos um estado', 'error');
+                    return;
+                }
+                
+                // Simular cálculo de tributação
+                const product = produtosExemplo.find(p => p.codigo === produto);
+                if (product) {
+                    const taxValue = (product.preco * porcentagem) / 100;
+                    const finalPrice = product.preco + taxValue;
+                    
+                    const simulationResult = `
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-top: 15px;">
+                            <h4>Simulação de Tributação</h4>
+                            <p><strong>Produto:</strong> ${product.nome}</p>
+                            <p><strong>Preço original:</strong> R$ ${product.preco.toFixed(2)}</p>
+                            <p><strong>Tributação (${porcentagem}%):</strong> R$ ${taxValue.toFixed(2)}</p>
+                            <p><strong>Preço final:</strong> R$ ${finalPrice.toFixed(2)}</p>
+                            <p><strong>Estados aplicados:</strong> ${selectedStates.join(', ')}</p>
+                        </div>
+                    `;
+                    
+                    // Adicionar ao log
+                    addLog('tributacao', `Simulação de tributação: ${product.nome} - ${porcentagem}%`, 'info');
+                    
+                    showNotification(simulationResult, 'info', 8000);
+                } else {
+                    showNotification('Produto não encontrado', 'error');
+                }
             });
             
             // Exportar dados
@@ -863,9 +1435,18 @@
                 btn.addEventListener('click', function() {
                     const format = this.getAttribute('data-format');
                     const dataType = document.getElementById('export-type').value;
+                    const filters = document.getElementById('export-filters').value;
+                    const startDate = document.getElementById('start-date').value;
+                    const endDate = document.getElementById('end-date').value;
                     
-                    exportData(dataType, format);
+                    exportData(dataType, format, filters, startDate, endDate);
                 });
+            });
+            
+            // Visualizar dados
+            document.getElementById('preview-data').addEventListener('click', function() {
+                const dataType = document.getElementById('export-type').value;
+                previewData(dataType);
             });
             
             // Enviar e-mail
@@ -886,9 +1467,16 @@
                 }
                 
                 // Simular envio de e-mail
-                setTimeout(() => {
+                simulateOperation('Enviando e-mails...', () => {
+                    messageStats.total += selectedClients.length;
+                    messageStats.email += selectedClients.length;
+                    updateMessageStats();
+                    
+                    // Adicionar ao log
+                    addLog('comunicacao', `E-mails enviados para ${selectedClients.length} cliente(s)`, 'success');
+                    
                     showNotification(`E-mail enviado para ${selectedClients.length} cliente(s) com sucesso!`);
-                }, 1500);
+                });
             });
             
             // Enviar WhatsApp
@@ -908,14 +1496,82 @@
                 }
                 
                 // Simular envio de WhatsApp
-                setTimeout(() => {
+                simulateOperation('Enviando mensagens...', () => {
+                    messageStats.total += selectedClients.length;
+                    messageStats.whatsapp += selectedClients.length;
+                    updateMessageStats();
+                    
+                    // Adicionar ao log
+                    addLog('comunicacao', `Mensagens WhatsApp enviadas para ${selectedClients.length} cliente(s)`, 'success');
+                    
                     showNotification(`Mensagem de WhatsApp enviada para ${selectedClients.length} cliente(s) com sucesso!`);
-                }, 1500);
+                });
+            });
+            
+            // Testar mensagem
+            document.getElementById('test-message').addEventListener('click', function() {
+                const subject = document.getElementById('message-subject').value;
+                const content = document.getElementById('message-content').value;
+                
+                if (!subject || !content) {
+                    showNotification('Preencha o assunto e o conteúdo da mensagem', 'error');
+                    return;
+                }
+                
+                showNotification(`Mensagem de teste:<br><strong>Assunto:</strong> ${subject}<br><strong>Conteúdo:</strong> ${content}`, 'info', 5000);
+                
+                // Adicionar ao log
+                addLog('comunicacao', 'Mensagem de teste realizada', 'info');
             });
             
             // Filtrar clientes
             document.getElementById('client-filter').addEventListener('input', function() {
                 renderClientList(this.value);
+            });
+            
+            document.getElementById('search-client').addEventListener('click', function() {
+                const filter = document.getElementById('client-filter').value;
+                renderClientList(filter);
+            });
+            
+            // Filtrar por grupo de clientes
+            document.getElementById('client-group').addEventListener('change', function() {
+                const group = this.value;
+                filterClientsByGroup(group);
+            });
+            
+            // Selecionar todos os clientes
+            document.getElementById('select-all-clients').addEventListener('click', function() {
+                document.querySelectorAll('.client-checkbox').forEach(checkbox => {
+                    checkbox.checked = true;
+                });
+            });
+            
+            // Desmarcar todos os clientes
+            document.getElementById('deselect-all-clients').addEventListener('click', function() {
+                document.querySelectorAll('.client-checkbox').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+            });
+            
+            // Alterar tipo de mensagem
+            document.getElementById('message-type').addEventListener('change', function() {
+                updateMessageTemplate(this.value);
+            });
+            
+            // Sincronizar tudo
+            document.getElementById('sync-all').addEventListener('click', function() {
+                simulateOperation('Sincronizando...', () => {
+                    // Marcar todas as configurações como sincronizadas
+                    savedConfigurations.forEach(config => config.synced = true);
+                    renderSavedConfigurations();
+                    updateLastSync();
+                    
+                    // Adicionar ao log
+                    addLog('dashboard', 'Sincronização completa realizada', 'success');
+                    
+                    showNotification('Todas as configurações foram sincronizadas com o ERP!');
+                });
             });
             
             // Inicializar no modo sobreposto
@@ -927,7 +1583,6 @@
             integrationTool.style.maxWidth = '1000px';
             integrationTool.style.zIndex = '1000';
             integrationTool.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
-            overlayDemo.style.display = 'flex';
             
             // Funções auxiliares
             function initStates() {
@@ -958,6 +1613,7 @@
                     const div = document.createElement('div');
                     div.style.display = 'flex';
                     div.style.justifyContent = 'space-between';
+                    div.style.alignItems = 'center';
                     div.style.padding = '10px';
                     div.style.background = '#f8f9fa';
                     div.style.borderRadius = '5px';
@@ -971,12 +1627,16 @@
                         <div>
                             <strong>${config.empresa} - ${config.produto}</strong>
                             <div>${config.porcentagem}% | ${estadosText}</div>
+                            <div class="tax-status">
+                                <span class="status-indicator ${config.synced ? 'status-synced' : 'status-pending'}"></span>
+                                ${config.synced ? 'Sincronizado' : 'Pendente'}
+                            </div>
                         </div>
                         <div>
                             <button class="btn btn-primary sync-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
                                 <i class="fas fa-sync-alt"></i> Sincronizar
                             </button>
-                            <button class="btn btn-warning delete-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
+                            <button class="btn btn-danger delete-config" data-index="${index}" style="padding: 5px 10px; font-size: 12px;">
                                 <i class="fas fa-trash"></i> Excluir
                             </button>
                         </div>
@@ -1002,15 +1662,26 @@
             }
             
             function syncConfiguration(index) {
-                // Simular sincronização com Winthor
-                setTimeout(() => {
-                    showNotification('Configuração sincronizada com o Winthor!');
-                }, 1000);
+                simulateOperation('Sincronizando...', () => {
+                    savedConfigurations[index].synced = true;
+                    renderSavedConfigurations();
+                    updateLastSync();
+                    
+                    // Adicionar ao log
+                    addLog('tributacao', `Configuração sincronizada: ${savedConfigurations[index].empresa} - ${savedConfigurations[index].produto}`, 'success');
+                    
+                    showNotification('Configuração sincronizada com o ERP!');
+                });
             }
             
             function deleteConfiguration(index) {
+                const config = savedConfigurations[index];
                 savedConfigurations.splice(index, 1);
                 renderSavedConfigurations();
+                
+                // Adicionar ao log
+                addLog('tributacao', `Configuração excluída: ${config.empresa} - ${config.produto}`, 'warning');
+                
                 showNotification('Configuração excluída com sucesso!');
             }
             
@@ -1052,6 +1723,58 @@
                 });
             }
             
+            function filterClientsByGroup(group) {
+                const container = document.getElementById('client-list');
+                container.innerHTML = '';
+                
+                let filteredClients = [];
+                
+                switch(group) {
+                    case 'todos':
+                        filteredClients = clientesExemplo;
+                        break;
+                    case 'inadimplentes':
+                        filteredClients = clientesExemplo.filter(c => c.status === 'em aberto');
+                        break;
+                    case 'ativos':
+                        filteredClients = clientesExemplo.filter(c => c.status === 'em dia');
+                        break;
+                    case 'inativos':
+                        filteredClients = clientesExemplo.filter(c => c.status.includes('inativo'));
+                        break;
+                    case 'dados-faltando':
+                        filteredClients = clientesExemplo.filter(c => c.status === 'dados faltando');
+                        break;
+                }
+                
+                if (filteredClients.length === 0) {
+                    container.innerHTML = '<p>Nenhum cliente encontrado.</p>';
+                    return;
+                }
+                
+                filteredClients.forEach(cliente => {
+                    const div = document.createElement('div');
+                    div.className = 'client-item';
+                    
+                    let statusColor = '#666';
+                    if (cliente.status === 'em aberto') statusColor = '#e74c3c';
+                    if (cliente.status === 'em dia') statusColor = '#2ecc71';
+                    if (cliente.status === 'dados faltando') statusColor = '#f39c12';
+                    
+                    div.innerHTML = `
+                        <div>
+                            <input type="checkbox" id="client-${cliente.id}" class="client-checkbox" data-id="${cliente.id}">
+                            <label for="client-${cliente.id}"><strong>${cliente.nome}</strong> - ${cliente.email}</label>
+                        </div>
+                        <div style="color: ${statusColor}">
+                            ${cliente.status}
+                        </div>
+                    `;
+                    
+                    container.appendChild(div);
+                });
+            }
+            
             function getSelectedClients() {
                 const selected = [];
                 document.querySelectorAll('.client-checkbox:checked').forEach(checkbox => {
@@ -1060,18 +1783,93 @@
                 return selected;
             }
             
-            function exportData(dataType, format) {
+            function setupMessageTemplates() {
+                // Configurar evento para atualizar o template quando o tipo de mensagem mudar
+                document.getElementById('message-type').addEventListener('change', function() {
+                    updateMessageTemplate(this.value);
+                });
+                
+                // Inicializar com o template padrão
+                updateMessageTemplate('cobranca');
+            }
+            
+            function updateMessageTemplate(type) {
+                const templateContainer = document.getElementById('message-template');
+                const subjectInput = document.getElementById('message-subject');
+                const contentInput = document.getElementById('message-content');
+                
+                switch(type) {
+                    case 'cobranca':
+                        templateContainer.innerHTML = `
+                            <strong>Modelo de Cobrança:</strong> 
+                            <p>Prezado(a) {cliente}, identificamos que sua fatura {numero} no valor de {valor} está em aberto. Solicitamos o pagamento até {data} para evitar interrupção dos serviços.</p>
+                        `;
+                        subjectInput.value = 'Lembrete de Pagamento em Atraso';
+                        contentInput.value = 'Prezado(a) {cliente},\n\nIdentificamos que sua fatura {numero} no valor de {valor} está em aberto. Solicitamos o pagamento até {data} para evitar interrupção dos serviços.\n\nAtenciosamente,\nEquipe Financeira';
+                        break;
+                    case 'dados-faltando':
+                        templateContainer.innerHTML = `
+                            <strong>Modelo de Dados Faltando:</strong> 
+                            <p>Prezado(a) {cliente}, identificamos que alguns dados necessários para regularizar seu cadastro estão pendentes: {dados}. Solicitamos o envio dessas informações.</p>
+                        `;
+                        subjectInput.value = 'Dados Cadastrais Pendentes';
+                        contentInput.value = 'Prezado(a) {cliente},\n\nIdentificamos que alguns dados necessários para regularizar seu cadastro estão pendentes: {dados}.\n\nSolicitamos o envio dessas informações para que possamos atualizar nosso sistema.\n\nAtenciosamente,\nEquipe de Cadastro';
+                        break;
+                    case 'promocao':
+                        templateContainer.innerHTML = `
+                            <strong>Modelo de Promoção:</strong> 
+                            <p>Prezado(a) {cliente}, temos novidades para você! Confira nossas promoções especiais deste mês: {promocao}. Aproveite!</p>
+                        `;
+                        subjectInput.value = 'Promoções Especiais';
+                        contentInput.value = 'Prezado(a) {cliente},\n\nTemos novidades para você! Confira nossas promoções especiais deste mês: {promocao}.\n\nAproveite os descontos exclusivos para clientes especiais como você!\n\nAtenciosamente,\nEquipe Comercial';
+                        break;
+                    case 'novidades':
+                        templateContainer.innerHTML = `
+                            <strong>Modelo de Novidades:</strong> 
+                            <p>Prezado(a) {cliente}, temos novidades para você! Confira nossos novos produtos e serviços.</p>
+                        `;
+                        subjectInput.value = 'Novidades';
+                        contentInput.value = 'Prezado(a) {cliente},\n\nTemos novidades incríveis para você! Confira nossos novos produtos e serviços.\n\nAtenciosamente,\nEquipe Comercial';
+                        break;
+                    case 'personalizada':
+                        templateContainer.innerHTML = `
+                            <strong>Mensagem Personalizada:</strong> 
+                            <p>Digite sua mensagem personalizada no campo abaixo.</p>
+                        `;
+                        subjectInput.value = '';
+                        contentInput.value = '';
+                        break;
+                }
+            }
+            
+            function updateMessageStats() {
+                const container = document.getElementById('sending-stats');
+                container.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: var(--primary);">${messageStats.total}</div>
+                            <div style="font-size: 14px; color: #666;">Total de Mensagens</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: var(--primary);">${messageStats.email}</div>
+                            <div style="font-size: 14px; color: #666;">E-mails Enviados</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: var(--primary);">${messageStats.whatsapp}</div>
+                            <div style="font-size: 14px; color: #666;">WhatsApps Enviados</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            function exportData(dataType, format, filters, startDate, endDate) {
                 // Simular dados para exportação
                 let data = [];
                 let fileName = '';
                 
                 switch(dataType) {
                     case 'produtos':
-                        data = [
-                            { Código: 'PROD001', Nome: 'Produto A', Preço: 100.00, Estoque: 50 },
-                            { Código: 'PROD002', Nome: 'Produto B', Preço: 200.00, Estoque: 30 },
-                            { Código: 'PROD003', Nome: 'Produto C', Preço: 150.00, Estoque: 20 }
-                        ];
+                        data = produtosExemplo;
                         fileName = 'produtos';
                         break;
                     case 'clientes':
@@ -1079,22 +1877,44 @@
                         fileName = 'clientes';
                         break;
                     case 'pedidos':
-                        data = [
-                            { Número: 'PED1001', Cliente: 'Cliente A', Valor: 1500.00, Status: 'Entregue' },
-                            { Número: 'PED1002', Cliente: 'Cliente B', Valor: 2300.00, Status: 'Processando' },
-                            { Número: 'PED1003', Cliente: 'Cliente C', Valor: 800.00, Status: 'Cancelado' }
-                        ];
+                        data = pedidosExemplo;
                         fileName = 'pedidos';
                         break;
                     case 'tributacao':
                         data = savedConfigurations;
                         fileName = 'tributacao';
                         break;
+                    case 'estoque':
+                        data = produtosExemplo.map(p => ({
+                            código: p.codigo,
+                            nome: p.nome,
+                            preço: p.preco,
+                            estoque: p.estoque,
+                            categoria: p.categoria
+                        }));
+                        fileName = 'estoque';
+                        break;
                 }
                 
                 if (data.length === 0) {
                     showNotification('Nenhum dado disponível para exportação', 'error');
                     return;
+                }
+                
+                // Aplicar filtros se fornecidos
+                if (filters) {
+                    const filterLower = filters.toLowerCase();
+                    data = data.filter(item => {
+                        return Object.values(item).some(value => 
+                            String(value).toLowerCase().includes(filterLower)
+                        );
+                    });
+                }
+                
+                // Aplicar filtro de data se fornecido
+                if (startDate && endDate) {
+                    // Simular filtro por data (em um sistema real, isso seria mais complexo)
+                    data = data.slice(0, 3); // Apenas para demonstração
                 }
                 
                 // Exportar de acordo com o formato
@@ -1108,9 +1928,90 @@
                     case 'pdf':
                         exportToPDF(data, fileName);
                         break;
+                    case 'json':
+                        exportToJSON(data, fileName);
+                        break;
                 }
                 
+                // Adicionar ao histórico de exportação
+                exportHistory.push({
+                    tipo: dataType,
+                    formato: format,
+                    data: new Date().toLocaleString('pt-BR'),
+                    registros: data.length
+                });
+                
+                updateExportHistory();
+                
+                // Adicionar ao log
+                addLog('exportacao', `Dados exportados: ${dataType} (${format}) - ${data.length} registros`, 'success');
+                
                 showNotification(`Dados exportados para ${format.toUpperCase()} com sucesso!`);
+            }
+            
+            function previewData(dataType) {
+                const container = document.getElementById('data-preview');
+                
+                // Simular dados para visualização
+                let data = [];
+                let title = '';
+                
+                switch(dataType) {
+                    case 'produtos':
+                        data = produtosExemplo.slice(0, 3);
+                        title = 'Produtos (amostra)';
+                        break;
+                    case 'clientes':
+                        data = clientesExemplo.slice(0, 3);
+                        title = 'Clientes (amostra)';
+                        break;
+                    case 'pedidos':
+                        data = pedidosExemplo.slice(0, 3);
+                        title = 'Pedidos (amostra)';
+                        break;
+                    case 'tributacao':
+                        data = savedConfigurations.slice(0, 3);
+                        title = 'Configurações de Tributação (amostra)';
+                        break;
+                    case 'estoque':
+                        data = produtosExemplo.map(p => ({
+                            código: p.codigo,
+                            nome: p.nome,
+                            preço: p.preco,
+                            estoque: p.estoque,
+                            categoria: p.categoria
+                        })).slice(0, 3);
+                        title = 'Estoque (amostra)';
+                        break;
+                }
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<p>Nenhum dado disponível para visualização.</p>';
+                    return;
+                }
+                
+                // Criar tabela de visualização
+                let tableHTML = `<h4>${title}</h4><table class="data-table"><thead><tr>`;
+                
+                // Cabeçalhos
+                Object.keys(data[0]).forEach(key => {
+                    tableHTML += `<th>${key}</th>`;
+                });
+                
+                tableHTML += '</tr></thead><tbody>';
+                
+                // Dados
+                data.forEach(item => {
+                    tableHTML += '<tr>';
+                    Object.values(item).forEach(value => {
+                        tableHTML += `<td>${value}</td>`;
+                    });
+                    tableHTML += '</tr>';
+                });
+                
+                tableHTML += '</tbody></table>';
+                
+                container.innerHTML = tableHTML;
             }
             
             function exportToExcel(data, fileName) {
@@ -1128,20 +2029,113 @@
             }
             
             function exportToPDF(data, fileName) {
-                // Para uma implementação real, seria necessário usar uma biblioteca mais completa
-                // Esta é uma simulação básica
-                alert(`Exportando ${data.length} registros para PDF (${fileName}.pdf)`);
-                // Em uma implementação real, usaríamos jsPDF para gerar o PDF
+                // Simular exportação para PDF
+                simulateOperation('Gerando PDF...', () => {
+                    alert(`Arquivo ${fileName}.pdf gerado com ${data.length} registros!`);
+                });
             }
             
-            function showNotification(message, type = 'success') {
-                notification.textContent = message;
-                notification.style.backgroundColor = type === 'error' ? '#e74c3c' : '#2ecc71';
-                notification.style.display = 'block';
+            function exportToJSON(data, fileName) {
+                const json = JSON.stringify(data, null, 2);
+                const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+                saveAs(blob, `${fileName}.json`);
+            }
+            
+            function updateExportHistory() {
+                const container = document.getElementById('export-history');
+                container.innerHTML = '';
+                
+                if (exportHistory.length === 0) {
+                    container.innerHTML = '<p>Nenhuma exportação realizada ainda.</p>';
+                    return;
+                }
+                
+                exportHistory.slice().reverse().forEach((item, index) => {
+                    if (index >= 5) return; // Mostrar apenas as 5 últimas
+                    
+                    const div = document.createElement('div');
+                    div.style.display = 'flex';
+                    div.style.justifyContent = 'space-between';
+                    div.style.padding = '8px';
+                    div.style.background = '#f8f9fa';
+                    div.style.borderRadius = '5px';
+                    div.style.marginBottom = '8px';
+                    div.style.fontSize = '14px';
+                    
+                    div.innerHTML = `
+                        <div>${item.tipo} (${item.formato})</div>
+                        <div>${item.registros} registros</div>
+                        <div>${item.data}</div>
+                    `;
+                    
+                    container.appendChild(div);
+                });
+            }
+            
+            function updateLastSync() {
+                document.getElementById('last-sync').textContent = new Date().toLocaleTimeString('pt-BR');
+                document.getElementById('erp-sync-time').textContent = new Date().toLocaleTimeString('pt-BR');
+            }
+            
+            function updateDashboardStats() {
+                document.getElementById('stat-configs').textContent = savedConfigurations.length;
+                document.getElementById('stat-exports').textContent = exportHistory.length;
+                document.getElementById('stat-messages').textContent = messageStats.total;
+            }
+            
+            function addLog(module, message, type = 'info') {
+                const logContainer = document.getElementById(`${module}-log`);
+                if (!logContainer) return;
+                
+                const time = new Date().toLocaleTimeString('pt-BR');
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                
+                let typeClass = 'log-info';
+                if (type === 'success') typeClass = 'log-success';
+                if (type === 'error') typeClass = 'log-error';
+                if (type === 'warning') typeClass = 'log-warning';
+                
+                logEntry.innerHTML = `<span class="log-time">[${time}]</span> <span class="${typeClass}">${message}</span>`;
+                
+                logContainer.appendChild(logEntry);
+                logContainer.scrollTop = logContainer.scrollHeight;
+                
+                // Também adicionar ao log do dashboard
+                if (module !== 'dashboard') {
+                    addLog('dashboard', message, type);
+                }
+            }
+            
+            function simulateOperation(message, callback) {
+                const notification = showNotification(message, 'info', 0);
                 
                 setTimeout(() => {
                     notification.style.display = 'none';
-                }, 3000);
+                    callback();
+                }, 2000);
+            }
+            
+            function showNotification(message, type = 'success', duration = 3000) {
+                const notification = document.getElementById('notification');
+                notification.innerHTML = message;
+                notification.className = 'notification';
+                
+                if (type === 'error') {
+                    notification.classList.add('error');
+                } else if (type === 'info') {
+                    notification.classList.add('info');
+                }
+                
+                notification.style.display = 'block';
+                
+                if (duration > 0) {
+                    setTimeout(() => {
+                        notification.style.display = 'none';
+                    }, duration);
+                }
+                
+                return notification;
             }
         });
     </script>
