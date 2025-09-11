@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema ERP Integrado - Módulo de Tributação</title>
+    <title>Gueetah - Sistema ERP Integrado</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -108,6 +108,23 @@
         .integration-title {
             font-size: 20px;
             font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-text {
+            font-weight: bold;
+            font-size: 22px;
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
         
         .integration-controls {
@@ -717,6 +734,75 @@
         .applied-tax-item:last-child {
             border-bottom: none;
         }
+        
+        /* Novos estilos para as funcionalidades adicionadas */
+        .cnpj-results {
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .cnpj-result-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cnpj-result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cnpj-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-ativo {
+            background-color: #e6f7e6;
+            color: #2ecc71;
+        }
+        
+        .status-inativo {
+            background-color: #fde9e9;
+            color: #e74c3c;
+        }
+        
+        .status-baixado {
+            background-color: #fef5e7;
+            color: #f39c12;
+        }
+        
+        .database-results {
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .database-result-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .database-result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .database-action {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .text-area-large {
+            min-height: 150px;
+            resize: vertical;
+        }
     </style>
 </head>
 <body>
@@ -782,7 +868,11 @@
 
     <div class="integration-container" id="integration-tool">
         <div class="integration-header">
-            <div class="integration-title"><i class="fas fa-bolt"></i> Ferramenta de Automação - ERP Integrado</div>
+            <div class="integration-title">
+                <div class="logo-container">
+                    <span class="logo-text">Gueetah</span>
+                </div>
+            </div>
             <div class="integration-controls">
                 <button class="integration-btn" id="minimize-tool"><i class="fas fa-minus"></i></button>
                 <button class="integration-btn" id="close-tool"><i class="fas fa-times"></i></button>
@@ -801,6 +891,12 @@
                     </div>
                     <div class="module-item" data-module="comunicacao">
                         <i class="fas fa-envelope"></i> Comunicação
+                    </div>
+                    <div class="module-item" data-module="cnpj">
+                        <i class="fas fa-building"></i> Consulta CNPJ
+                    </div>
+                    <div class="module-item" data-module="database">
+                        <i class="fas fa-database"></i> Revisão de Dados
                     </div>
                     <div class="module-item" data-module="dashboard">
                         <i class="fas fa-chart-bar"></i> Dashboard
@@ -1089,6 +1185,124 @@
                     </div>
                 </div>
                 
+                <!-- Conteúdo de Consulta CNPJ -->
+                <div id="cnpj-content" class="module-content hidden">
+                    <div class="content-header">
+                        <div class="content-title">Consulta de CNPJ em Lote</div>
+                        <div class="content-description">Consulte a situação de múltiplos CNPJs de forma rápida e eficiente</div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Consulta de CNPJ</div>
+                        
+                        <div class="form-group">
+                            <label for="cnpj-list">Lista de CNPJs</label>
+                            <textarea id="cnpj-list" class="text-area-large" placeholder="Digite os CNPJs, um por linha (apenas números)"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button class="btn btn-primary" id="consultar-cnpj">
+                                <i class="fas fa-search"></i> Consultar CNPJs
+                            </button>
+                            <button class="btn btn-warning" id="limpar-cnpj">
+                                <i class="fas fa-trash"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Resultados da Consulta</div>
+                        <div id="cnpj-results">
+                            <p>Nenhuma consulta realizada ainda.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Estatísticas</div>
+                        <div id="cnpj-stats">
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+                                <div style="text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: var(--primary);" id="cnpj-total">0</div>
+                                    <div style="font-size: 14px; color: #666;">Total Consultado</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: var(--success);" id="cnpj-ativos">0</div>
+                                    <div style="font-size: 14px; color: #666;">Ativos</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: var(--accent);" id="cnpj-inativos">0</div>
+                                    <div style="font-size: 14px; color: #666;">Inativos</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: var(--warning);" id="cnpj-baixados">0</div>
+                                    <div style="font-size: 14px; color: #666;">Baixados</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conteúdo de Revisão de Dados -->
+                <div id="database-content" class="module-content hidden">
+                    <div class="content-header">
+                        <div class="content-title">Revisão de Banco de Dados</div>
+                        <div class="content-description">Revise e corrija problemas comuns em bases de dados</div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Dados para Revisão</div>
+                        
+                        <div class="form-group">
+                            <label for="dados-revisao">Cole os dados para revisão (CSV ou lista)</label>
+                            <textarea id="dados-revisao" class="text-area-large" placeholder="Cole aqui os dados que deseja revisar. Pode ser uma lista de nomes, telefones, emails, etc."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tipo-dados">Tipo de Dados</label>
+                            <select id="tipo-dados">
+                                <option value="telefones">Números de Telefone</option>
+                                <option value="nomes">Nomes</option>
+                                <option value="emails">Emails</option>
+                                <option value="clientes">Dados de Clientes</option>
+                            </select>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button class="btn btn-primary" id="revisar-dados">
+                                <i class="fas fa-check-circle"></i> Revisar Dados
+                            </button>
+                            <button class="btn btn-success" id="aplicar-correcoes">
+                                <i class="fas fa-wrench"></i> Aplicar Correções
+                            </button>
+                            <button class="btn btn-warning" id="limpar-dados">
+                                <i class="fas fa-trash"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Resultados da Revisão</div>
+                        <div id="database-results">
+                            <p>Nenhuma revisão realizada ainda.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="integration-card">
+                        <div class="card-title">Dados Corrigidos</div>
+                        <div id="dados-corrigidos">
+                            <p>Nenhuma correção aplicada ainda.</p>
+                        </div>
+                        <div class="database-action">
+                            <button class="btn btn-primary" id="copiar-dados">
+                                <i class="fas fa-copy"></i> Copiar Dados
+                            </button>
+                            <button class="btn btn-success" id="exportar-dados">
+                                <i class="fas fa-download"></i> Exportar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
                 <!-- Conteúdo de Dashboard -->
                 <div id="dashboard-content" class="module-content hidden">
                     <div class="content-header">
@@ -1108,6 +1322,10 @@
                         <div class="stat-card">
                             <div class="stat-value" id="stat-messages">0</div>
                             <div class="stat-label">Mensagens Enviadas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="stat-cnpj">0</div>
+                            <div class="stat-label">CNPJs Consultados</div>
                         </div>
                     </div>
                     
@@ -1227,6 +1445,7 @@
         let appliedTaxes = [];
         let exportHistory = [];
         let messageStats = { total: 0, email: 0, whatsapp: 0 };
+        let cnpjConsultas = { total: 0, ativos: 0, inativos: 0, baixados: 0 };
         
         document.addEventListener('DOMContentLoaded', function() {
             const integrationTool = document.getElementById('integration-tool');
@@ -1686,6 +1905,96 @@
                     
                     showNotification('Todas as configurações foram sincronizadas com o ERP!');
                 });
+            });
+            
+            // Consultar CNPJ
+            document.getElementById('consultar-cnpj').addEventListener('click', function() {
+                const cnpjListText = document.getElementById('cnpj-list').value;
+                if (!cnpjListText.trim()) {
+                    showNotification('Digite pelo menos um CNPJ para consulta', 'error');
+                    return;
+                }
+                
+                const cnpjList = cnpjListText.split('\n')
+                    .map(cnpj => cnpj.trim().replace(/\D/g, ''))
+                    .filter(cnpj => cnpj.length === 14);
+                
+                if (cnpjList.length === 0) {
+                    showNotification('Nenhum CNPJ válido encontrado. Digite CNPJs com 14 dígitos.', 'error');
+                    return;
+                }
+                
+                consultarCNPJs(cnpjList);
+            });
+            
+            // Limpar CNPJ
+            document.getElementById('limpar-cnpj').addEventListener('click', function() {
+                document.getElementById('cnpj-list').value = '';
+                document.getElementById('cnpj-results').innerHTML = '<p>Nenhuma consulta realizada ainda.</p>';
+                resetCNPJStats();
+            });
+            
+            // Revisar dados
+            document.getElementById('revisar-dados').addEventListener('click', function() {
+                const dadosText = document.getElementById('dados-revisao').value;
+                const tipoDados = document.getElementById('tipo-dados').value;
+                
+                if (!dadosText.trim()) {
+                    showNotification('Digite os dados para revisão', 'error');
+                    return;
+                }
+                
+                revisarDados(dadosText, tipoDados);
+            });
+            
+            // Aplicar correções
+            document.getElementById('aplicar-correcoes').addEventListener('click', function() {
+                aplicarCorrecoes();
+            });
+            
+            // Limpar dados
+            document.getElementById('limpar-dados').addEventListener('click', function() {
+                document.getElementById('dados-revisao').value = '';
+                document.getElementById('database-results').innerHTML = '<p>Nenhuma revisão realizada ainda.</p>';
+                document.getElementById('dados-corrigidos').innerHTML = '<p>Nenhuma correção aplicada ainda.</p>';
+            });
+            
+            // Copiar dados
+            document.getElementById('copiar-dados').addEventListener('click', function() {
+                const dadosCorrigidos = document.getElementById('dados-corrigidos').innerText;
+                if (!dadosCorrigidos || dadosCorrigidos === 'Nenhuma correção aplicada ainda.') {
+                    showNotification('Nenhum dado para copiar', 'error');
+                    return;
+                }
+                
+                navigator.clipboard.writeText(dadosCorrigidos)
+                    .then(() => {
+                        showNotification('Dados copiados para a área de transferência!');
+                    })
+                    .catch(err => {
+                        showNotification('Falha ao copiar dados: ' + err, 'error');
+                    });
+            });
+            
+            // Exportar dados
+            document.getElementById('exportar-dados').addEventListener('click', function() {
+                const dadosCorrigidos = document.getElementById('dados-corrigidos').innerText;
+                if (!dadosCorrigidos || dadosCorrigidos === 'Nenhuma correção aplicada ainda.') {
+                    showNotification('Nenhum dado para exportar', 'error');
+                    return;
+                }
+                
+                const blob = new Blob([dadosCorrigidos], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'dados_corrigidos.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showNotification('Dados exportados com sucesso!');
             });
             
             // Inicializar no modo sobreposto
@@ -2275,6 +2584,7 @@
                 document.getElementById('stat-configs').textContent = savedConfigurations.length;
                 document.getElementById('stat-exports').textContent = exportHistory.length;
                 document.getElementById('stat-messages').textContent = messageStats.total;
+                document.getElementById('stat-cnpj').textContent = cnpjConsultas.total;
             }
             
             function addLog(module, message, type = 'info') {
@@ -2330,6 +2640,311 @@
                 }
                 
                 return notification;
+            }
+            
+            // Funções para consulta de CNPJ
+            function consultarCNPJs(cnpjList) {
+                // Simular uma consulta à API de CNPJ
+                simulateOperation('Consultando CNPJs...', () => {
+                    const resultados = [];
+                    resetCNPJStats();
+                    
+                    cnpjList.forEach(cnpj => {
+                        // Simular diferentes status para demonstração
+                        const randomStatus = Math.floor(Math.random() * 3);
+                        let status, statusClass;
+                        
+                        if (randomStatus === 0) {
+                            status = "ATIVO";
+                            statusClass = "status-ativo";
+                            cnpjConsultas.ativos++;
+                        } else if (randomStatus === 1) {
+                            status = "INATIVO";
+                            statusClass = "status-inativo";
+                            cnpjConsultas.inativos++;
+                        } else {
+                            status = "BAIXADO";
+                            statusClass = "status-baixado";
+                            cnpjConsultas.baixados++;
+                        }
+                        
+                        cnpjConsultas.total++;
+                        
+                        // Formatar CNPJ para exibição
+                        const cnpjFormatado = cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+                        
+                        resultados.push({
+                            cnpj: cnpjFormatado,
+                            status: status,
+                            statusClass: statusClass
+                        });
+                    });
+                    
+                    // Atualizar estatísticas
+                    updateCNPJStats();
+                    
+                    // Exibir resultados
+                    exibirResultadosCNPJ(resultados);
+                    
+                    // Adicionar ao log
+                    addLog('cnpj', `Consulta de CNPJ realizada: ${cnpjList.length} CNPJs processados`, 'success');
+                    
+                    showNotification(`Consulta de CNPJ concluída: ${cnpjList.length} CNPJs processados`);
+                });
+            }
+            
+            function exibirResultadosCNPJ(resultados) {
+                const container = document.getElementById('cnpj-results');
+                container.innerHTML = '';
+                
+                if (resultados.length === 0) {
+                    container.innerHTML = '<p>Nenhum resultado encontrado.</p>';
+                    return;
+                }
+                
+                const resultsDiv = document.createElement('div');
+                resultsDiv.className = 'cnpj-results';
+                
+                resultados.forEach(resultado => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'cnpj-result-item';
+                    
+                    itemDiv.innerHTML = `
+                        <div>${resultado.cnpj}</div>
+                        <div class="cnpj-status ${resultado.statusClass}">${resultado.status}</div>
+                    `;
+                    
+                    resultsDiv.appendChild(itemDiv);
+                });
+                
+                container.appendChild(resultsDiv);
+            }
+            
+            function updateCNPJStats() {
+                document.getElementById('cnpj-total').textContent = cnpjConsultas.total;
+                document.getElementById('cnpj-ativos').textContent = cnpjConsultas.ativos;
+                document.getElementById('cnpj-inativos').textContent = cnpjConsultas.inativos;
+                document.getElementById('cnpj-baixados').textContent = cnpjConsultas.baixados;
+                
+                // Atualizar dashboard também
+                updateDashboardStats();
+            }
+            
+            function resetCNPJStats() {
+                cnpjConsultas = { total: 0, ativos: 0, inativos: 0, baixados: 0 };
+                updateCNPJStats();
+            }
+            
+            // Funções para revisão de dados
+            function revisarDados(dadosText, tipoDados) {
+                simulateOperation('Revisando dados...', () => {
+                    let resultados = [];
+                    
+                    switch(tipoDados) {
+                        case 'telefones':
+                            resultados = revisarTelefones(dadosText);
+                            break;
+                        case 'nomes':
+                            resultados = revisarNomes(dadosText);
+                            break;
+                        case 'emails':
+                            resultados = revisarEmails(dadosText);
+                            break;
+                        case 'clientes':
+                            resultados = revisarClientes(dadosText);
+                            break;
+                    }
+                    
+                    // Exibir resultados
+                    exibirResultadosRevisao(resultados, tipoDados);
+                    
+                    // Adicionar ao log
+                    addLog('database', `Revisão de dados realizada: ${resultados.length} problemas encontrados`, 'info');
+                    
+                    showNotification(`Revisão concluída: ${resultados.length} problemas encontrados`);
+                });
+            }
+            
+            function revisarTelefones(dadosText) {
+                const telefones = dadosText.split('\n').map(t => t.trim()).filter(t => t);
+                const problemas = [];
+                
+                telefones.forEach((telefone, index) => {
+                    // Remover caracteres não numéricos
+                    const numeroLimpo = telefone.replace(/\D/g, '');
+                    
+                    // Verificar se tem DDD
+                    if (numeroLimpo.length === 8 || numeroLimpo.length === 9) {
+                        problemas.push({
+                            tipo: 'Telefone sem DDD',
+                            original: telefone,
+                            sugestao: `11${numeroLimpo}`,
+                            linha: index + 1
+                        });
+                    }
+                    
+                    // Verificar formato inválido
+                    if (numeroLimpo.length !== 10 && numeroLimpo.length !== 11) {
+                        problemas.push({
+                            tipo: 'Formato inválido',
+                            original: telefone,
+                            sugestao: 'Número precisa ter 10 ou 11 dígitos',
+                            linha: index + 1
+                        });
+                    }
+                });
+                
+                return problemas;
+            }
+            
+            function revisarNomes(dadosText) {
+                const nomes = dadosText.split('\n').map(n => n.trim()).filter(n => n);
+                const problemas = [];
+                const nomesUnicos = new Set();
+                
+                nomes.forEach((nome, index) => {
+                    // Verificar se está em maiúsculas
+                    if (nome !== nome.toUpperCase()) {
+                        problemas.push({
+                            tipo: 'Nome não padronizado',
+                            original: nome,
+                            sugestao: nome.toUpperCase(),
+                            linha: index + 1
+                        });
+                    }
+                    
+                    // Verificar duplicatas
+                    if (nomesUnicos.has(nome.toUpperCase())) {
+                        problemas.push({
+                            tipo: 'Nome duplicado',
+                            original: nome,
+                            sugestao: 'REMOVER DUPLICATA',
+                            linha: index + 1
+                        });
+                    } else {
+                        nomesUnicos.add(nome.toUpperCase());
+                    }
+                });
+                
+                return problemas;
+            }
+            
+            function revisarEmails(dadosText) {
+                const emails = dadosText.split('\n').map(e => e.trim()).filter(e => e);
+                const problemas = [];
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                
+                emails.forEach((email, index) => {
+                    // Verificar formato de email
+                    if (!emailRegex.test(email)) {
+                        problemas.push({
+                            tipo: 'Email inválido',
+                            original: email,
+                            sugestao: 'Corrigir formato',
+                            linha: index + 1
+                        });
+                    }
+                });
+                
+                return problemas;
+            }
+            
+            function revisarClientes(dadosText) {
+                // Simular revisão de dados de clientes
+                return [
+                    {
+                        tipo: 'Dados incompletos',
+                        original: 'João Silva - (11) 99999-9999',
+                        sugestao: 'João Silva - (11) 99999-9999 - joao@email.com',
+                        linha: 1
+                    },
+                    {
+                        tipo: 'Telefone sem DDD',
+                        original: 'Maria Santos - 8888-8888',
+                        sugestao: 'Maria Santos - (11) 8888-8888',
+                        linha: 2
+                    }
+                ];
+            }
+            
+            function exibirResultadosRevisao(resultados, tipoDados) {
+                const container = document.getElementById('database-results');
+                container.innerHTML = '';
+                
+                if (resultados.length === 0) {
+                    container.innerHTML = '<p>Nenhum problema encontrado nos dados.</p>';
+                    return;
+                }
+                
+                const resultsDiv = document.createElement('div');
+                resultsDiv.className = 'database-results';
+                
+                resultados.forEach(resultado => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'database-result-item';
+                    
+                    itemDiv.innerHTML = `
+                        <div><strong>Linha ${resultado.linha}:</strong> ${resultado.tipo}</div>
+                        <div><strong>Original:</strong> ${resultado.original}</div>
+                        <div><strong>Sugestão:</strong> ${resultado.sugestao}</div>
+                    `;
+                    
+                    resultsDiv.appendChild(itemDiv);
+                });
+                
+                container.appendChild(resultsDiv);
+            }
+            
+            function aplicarCorrecoes() {
+                const resultadosDiv = document.getElementById('database-results');
+                if (!resultadosDiv.querySelector('.database-result-item')) {
+                    showNotification('Nenhuma correção para aplicar', 'error');
+                    return;
+                }
+                
+                simulateOperation('Aplicando correções...', () => {
+                    const dadosOriginais = document.getElementById('dados-revisao').value.split('\n');
+                    const resultados = resultadosDiv.querySelectorAll('.database-result-item');
+                    
+                    resultados.forEach(item => {
+                        const linhaText = item.querySelector('div:first-child').textContent;
+                        const sugestaoText = item.querySelector('div:last-child').textContent;
+                        
+                        // Extrair número da linha
+                        const linhaMatch = linhaText.match(/Linha (\d+):/);
+                        if (linhaMatch) {
+                            const linha = parseInt(linhaMatch[1]) - 1; // Converter para índice base 0
+                            const sugestao = sugestaoText.replace('Sugestão: ', '');
+                            
+                            if (sugestao !== 'REMOVER DUPLICATA') {
+                                dadosOriginais[linha] = sugestao;
+                            } else {
+                                dadosOriginais[linha] = ''; // Remover linha duplicada
+                            }
+                        }
+                    });
+                    
+                    // Remover linhas vazias
+                    const dadosCorrigidos = dadosOriginais.filter(linha => linha.trim() !== '');
+                    
+                    // Exibir dados corrigidos
+                    const container = document.getElementById('dados-corrigidos');
+                    container.innerHTML = '';
+                    
+                    const pre = document.createElement('pre');
+                    pre.style.background = '#f8f9fa';
+                    pre.style.padding = '15px';
+                    pre.style.borderRadius = '5px';
+                    pre.style.overflowX = 'auto';
+                    pre.textContent = dadosCorrigidos.join('\n');
+                    
+                    container.appendChild(pre);
+                    
+                    // Adicionar ao log
+                    addLog('database', 'Correções aplicadas aos dados', 'success');
+                    
+                    showNotification('Correções aplicadas com sucesso!');
+                });
             }
         });
     </script>
